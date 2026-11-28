@@ -2542,6 +2542,13 @@ html{-webkit-text-size-adjust:100%}body{margin:0;font-size:14px}img{max-width:10
 .pg-home:active{transform:scale(.96)}.pg-home[hidden]{display:none!important}
 html.pg-on .adm-btn{bottom:100px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important}
 @media print{.pg-home{display:none!important}}
+html:not(.da-on) #gx-anim{display:none}#gx-anim{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gx-g{position:absolute;opacity:1;filter:drop-shadow(0 0 6px rgba(255,170,220,.45));mix-blend-mode:screen}
+.gx-g>svg{width:100%;height:100%;display:block;animation:gx-rot var(--d,160s) linear infinite;will-change:transform}
+@keyframes gx-rot{to{transform:rotate(360deg)}}
+.gx-s{position:absolute;height:2px;width:160px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,190,225,.6) 70%,#fff);filter:drop-shadow(0 0 5px #ffc4e6);opacity:0;animation:gx-sh 1.3s ease-out forwards;will-change:transform,opacity}
+@keyframes gx-sh{0%{opacity:0;transform:rotate(var(--a)) translateX(0)}12%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--l))}}
+@media (prefers-reduced-motion:reduce){.gx-g>svg{animation:none}.gx-s{display:none}}
 </style>
 <script>
 (function(){
@@ -2550,6 +2557,41 @@ html.pg-on .adm-btn{bottom:100px!important;bottom:calc(env(safe-area-inset-botto
   b.addEventListener("click",function(){ var k=document.getElementById("home-back"); if(k) k.click(); else { location.hash=""; location.reload(); } });
   new MutationObserver(upd).observe(hs,{attributes:true,attributeFilter:["hidden","class"]}); upd();
 })();
+(function gxInit(n){
+  var host=document.getElementById("decor-anim"); if(document.getElementById("gx-anim")) return;
+  if(!host){ if((n||0)<40) setTimeout(function(){ gxInit((n||0)+1); },250); return; }
+  var L=document.createElement("div"); L.id="gx-anim"; host.insertBefore(L,host.firstChild);
+  var NS="http://www.w3.org/2000/svg", rnd=Math.random;
+  function galaxy(x,y,size,tilt,squash,dur,dir,hue){
+    var w=document.createElement("div"); w.className="gx-g";
+    w.style.cssText="left:"+x+"%;top:"+y+"%;width:"+size+"px;height:"+size+"px;margin:"+(-size/2)+"px 0 0 "+(-size/2)+"px;transform:rotate("+tilt+"deg) scaleY("+squash+")";
+    var s=document.createElementNS(NS,"svg"); s.setAttribute("viewBox","-100 -100 200 200"); s.style.setProperty("--d",dur+"s"); if(dir<0) s.style.animationDirection="reverse";
+    var g='<defs><radialGradient id="gc'+hue+'"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="hsl('+hue+',90%,85%)" stop-opacity=".8"/><stop offset="1" stop-color="hsl('+hue+',80%,60%)" stop-opacity="0"/></radialGradient></defs>';
+    g+='<circle r="95" fill="url(#gc'+hue+')" opacity=".5"/>';
+    for(var arm=0;arm<2;arm++) for(var i=0;i<130;i++){
+      var t=i/130, th=arm*Math.PI+t*3.4*Math.PI, r=8+t*86, j=(rnd()-.5)*(6+t*14);
+      var px=Math.cos(th)*r+j, py=Math.sin(th)*r+(rnd()-.5)*(6+t*14), c=rnd()<.4?"#fff":(rnd()<.5?"hsl("+hue+",80%,82%)":"hsl("+(hue+25)%360+",85%,74%)");
+      g+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+(0.9+rnd()*2*(1-t*.5)).toFixed(2)+'" fill="'+c+'" opacity="'+(0.55+rnd()*0.45*(1-t*.5)).toFixed(2)+'"/>';
+    }
+    g+='<circle r="16" fill="url(#gc'+hue+')"/><circle r="6" fill="#fff"/>';
+    s.innerHTML=g; w.appendChild(s); L.appendChild(w);
+  }
+  var small=Math.min(innerWidth,innerHeight)<700, k=small?.6:1;
+  galaxy(82,22,230*k,-25,.55,180,1,285);
+  galaxy(14,64,170*k,30,.6,140,-1,330);
+  galaxy(62,82,130*k,10,.5,120,1,350);
+  if(!small){ galaxy(36,12,100,-50,.45,110,-1,300); galaxy(92,58,120,60,.6,150,1,5); }
+  function star(){
+    if(document.documentElement.classList.contains("da-on")&&!document.hidden){
+      var d=document.createElement("div"); d.className="gx-s";
+      var a=15+rnd()*35, l=(260+rnd()*360)+"px";
+      d.style.left=(rnd()*80)+"%"; d.style.top=(rnd()*45)+"%"; d.style.setProperty("--a",a+"deg"); d.style.setProperty("--l",l);
+      L.appendChild(d); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },1500);
+    }
+    setTimeout(star,2500+rnd()*4500);
+  }
+  if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) setTimeout(star,1500);
+})(0);
 </script>
 <!-- /PG-HOME -->
 <!-- /ACCUEIL -->
