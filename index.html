@@ -2746,6 +2746,8 @@ html.gx-fuite #decor-anim{background-image:none!important;-webkit-animation:none
   for(var q=0;q<ids.length&&ok;q++) if(!document.getElementById(ids[q])) ok=false;
   if(!ok){ if((n||0)<80) setTimeout(function(){ gxFuite((n||0)+1); },250); return; }
   if(document.getElementById("gx-fly")) return;
+  /* 14 h 56 : sur iPhone la page plantait (mémoire) -> sur téléphone on garde le fond défilant vers la gauche */
+  if(Math.min(innerWidth,innerHeight)<700) return;
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var rows=[].slice.call(host.querySelectorAll(".da-st .da-row")).filter(function(r){ return r.firstElementChild&&r.firstElementChild.children.length; });
   rows.sort(function(a,b){ return parseFloat(a.style.top)-parseFloat(b.style.top); });
