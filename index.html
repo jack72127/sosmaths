@@ -2581,25 +2581,52 @@ html:not(.da-on) #gx-anim{display:none}#gx-anim{position:absolute;inset:0;overfl
   if(!host){ if((n||0)<40) setTimeout(function(){ gxInit((n||0)+1); },250); return; }
   var L=document.createElement("div"); L.id="gx-anim"; host.insertBefore(L,host.firstChild);
   var NS="http://www.w3.org/2000/svg", rnd=Math.random;
-  function galaxy(x,y,size,tilt,squash,dur,dir,hue){
+  /* Jacky 14 h 41 : 7 galaxies blanches, à différentes distances (taille, éclat) et vues sous différents angles
+     (de face, inclinées, par la tranche), pas seulement des spirales : spirale, spirale barrée, elliptique, lenticulaire, irrégulière */
+  var gid=0;
+  function grad(id,a){ return '<radialGradient id="'+id+'"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity="'+(.8*a)+'"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'; }
+  function dot(px,py,r,o){ return '<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff" opacity="'+o.toFixed(2)+'"/>'; }
+  function galaxy(type,x,y,size,tilt,squash,dur,dir,op){
+    var id="gxg"+(gid++);
     var w=document.createElement("div"); w.className="gx-g";
-    w.style.cssText="left:"+x+"%;top:"+y+"%;width:"+size+"px;height:"+size+"px;margin:"+(-size/2)+"px 0 0 "+(-size/2)+"px;transform:rotate("+tilt+"deg) scaleY("+squash+")";
-    var s=document.createElementNS(NS,"svg"); s.setAttribute("viewBox","-100 -100 200 200"); s.style.setProperty("--d",dur+"s"); if(dir<0) s.style.animationDirection="reverse";
-    var g='<defs><radialGradient id="gc'+hue+'"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
-    g+='<circle r="95" fill="url(#gc'+hue+')" opacity=".5"/>';
-    for(var arm=0;arm<2;arm++) for(var i=0;i<130;i++){
-      var t=i/130, th=arm*Math.PI+t*3.4*Math.PI, r=8+t*86, j=(rnd()-.5)*(6+t*14);
-      var px=Math.cos(th)*r+j, py=Math.sin(th)*r+(rnd()-.5)*(6+t*14), c="#fff";
-      g+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+(0.9+rnd()*2*(1-t*.5)).toFixed(2)+'" fill="'+c+'" opacity="'+(0.55+rnd()*0.45*(1-t*.5)).toFixed(2)+'"/>';
+    w.style.cssText="left:"+x+"%;top:"+y+"%;width:"+size+"px;height:"+size+"px;margin:"+(-size/2)+"px 0 0 "+(-size/2)+"px;opacity:"+op+";transform:rotate("+tilt+"deg) scaleY("+squash+")";
+    var s=document.createElementNS(NS,"svg"); s.setAttribute("viewBox","-100 -100 200 200"); s.style.setProperty("--d",dur+"s"); if(dir<0) s.style.animationDirection="reverse"; if(!dur) s.style.animation="none";
+    var g='<defs>'+grad(id,1)+'</defs>', i, t, th, r;
+    if(type=="spirale"||type=="barree"){
+      var arms=type=="barree"?2:(size>200?2:3), r0=type=="barree"?30:8;
+      g+='<circle r="95" fill="url(#'+id+')" opacity=".45"/>';
+      if(type=="barree"){ for(i=0;i<70;i++){ var bx=(rnd()-.5)*64; g+=dot(bx,(rnd()-.5)*9,0.9+rnd()*1.8,.6+rnd()*.4); } }
+      for(var arm=0;arm<arms;arm++) for(i=0;i<110;i++){
+        t=i/110; th=arm*2*Math.PI/arms+t*(type=="barree"?2.4:3.2)*Math.PI; r=r0+t*(92-r0);
+        var j=(rnd()-.5)*(6+t*14);
+        g+=dot(Math.cos(th)*r+j,Math.sin(th)*r+(rnd()-.5)*(6+t*14),0.9+rnd()*2*(1-t*.5),0.55+rnd()*0.45*(1-t*.5));
+      }
+      g+='<circle r="16" fill="url(#'+id+')"/><circle r="6" fill="#fff"/>';
+    } else if(type=="elliptique"){
+      g+='<circle r="98" fill="url(#'+id+')" opacity=".9"/><circle r="40" fill="url(#'+id+')"/>';
+      for(i=0;i<160;i++){ r=Math.pow(rnd(),1.8)*80; th=rnd()*6.283; g+=dot(Math.cos(th)*r,Math.sin(th)*r,0.6+rnd()*1.2,.35+rnd()*.5); }
+      g+='<circle r="8" fill="#fff"/>';
+    } else if(type=="lenticulaire"){
+      g+='<circle r="98" fill="url(#'+id+')" opacity=".8"/>';
+      for(i=0;i<200;i++){ r=Math.pow(rnd(),1.3)*92; th=rnd()*6.283; g+=dot(Math.cos(th)*r,Math.sin(th)*r,0.6+rnd()*1.4,.4+rnd()*.5); }
+      g+='<circle r="26" fill="url(#'+id+')"/><circle r="9" fill="#fff"/>';
+      /* bande de poussière sombre, vue par la tranche */
+      g+='<ellipse cx="0" cy="6" rx="94" ry="5" fill="#000" opacity=".55"/>';
+    } else { /* irrégulière : amas épars */
+      for(var c=0;c<6;c++){ var cx=(rnd()-.5)*110, cy=(rnd()-.5)*90, cr=10+rnd()*22;
+        g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(cr*1.6).toFixed(1)+'" fill="url(#'+id+')" opacity=".5"/>';
+        for(i=0;i<35;i++){ r=rnd()*cr; th=rnd()*6.283; g+=dot(cx+Math.cos(th)*r,cy+Math.sin(th)*r,0.7+rnd()*1.6,.45+rnd()*.5); } }
     }
-    g+='<circle r="16" fill="url(#gc'+hue+')"/><circle r="6" fill="#fff"/>';
     s.innerHTML=g; w.appendChild(s); L.appendChild(w);
   }
   var small=Math.min(innerWidth,innerHeight)<700, k=small?.6:1;
-  galaxy(82,22,230*k,-25,.55,180,1,285);
-  galaxy(14,64,170*k,30,.6,140,-1,330);
-  if(!small) galaxy(62,82,130*k,10,.5,120,1,350);
-  galaxy(44,8,120*k,-12,.5,150,-1,300); /* Jacky 14 h 36 : +1/3 de galaxies (4, 3 sur téléphone) */
+  galaxy("spirale",     82,24,240*k,-20,.92,200, 1,1);   /* proche, de face */
+  galaxy("spirale",     14,66,170*k, 30,.45,150,-1,.9);  /* inclinée */
+  galaxy("lenticulaire",60,86,210*k, -8,.16,  0, 1,.85); /* par la tranche */
+  galaxy("elliptique",  46, 9, 70*k, 20,.62,  0, 1,.6);  /* lointaine */
+  galaxy("barree",      90,57,140*k, 50,.62,170,-1,.8);  /* spirale barrée, de trois quarts */
+  galaxy("irreguliere", 30,40, 85*k,  0, 1 ,  0, 1,.55); /* irrégulière, lointaine */
+  galaxy("elliptique",  24,90,110*k,-35,.82,  0, 1,.75); /* elliptique ronde */
   function star(){
     if(document.documentElement.classList.contains("da-on")&&!document.hidden){
       var d=document.createElement("div"); d.className="gx-s";
