@@ -2568,6 +2568,12 @@ html:not(.da-on) #gx-anim{display:none}#gx-anim{position:absolute;inset:0;overfl
 #decor-anim .gx-m{display:inline-block;margin:0 34px;vertical-align:middle;font-size:26px;text-shadow:0 0 7px currentColor,0 0 16px currentColor,2px 2px 0 rgba(0,0,0,.55)}
 #decor-anim .gx-ph{font-size:24px}
 #decor-anim #gx-pr .gx-p b{font-size:26px}
+/* Modèle « point de fuite central » (Jacky 2026-11-29 14 h 44) */
+#gx-fly{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none}
+#gx-warp{position:absolute;top:0;left:0}
+#gx-fly .gx-fi{position:absolute;left:0;top:0;margin:0;opacity:0;will-change:transform,opacity;white-space:nowrap}
+html.gx-fuite #decor-anim .da-st{display:none!important}
+html.gx-fuite #decor-anim{background-image:none!important;-webkit-animation:none!important;animation:none!important}
 </style>
 <script>
 (function(){
@@ -2724,6 +2730,94 @@ html:not(.da-on) #gx-anim{display:none}#gx-anim{position:absolute;inset:0;overfl
   var h3="";
   for(var q=0;q<PH.length;q++){ var u; try{ u=katex.renderToString(PH[q],{throwOnError:false}); }catch(e){ u=PH[q]; } h3+='<span class="gx-m gx-ph" style="color:'+C[(q+5)%7]+'">'+u+'</span>'; }
   mkRow("gx-phy","35.5%","-360px","145s",h3);
+})(0);
+/* Modèle « point de fuite central » (Jacky 2026-11-29 14 h 44) : toutes les lignes sortent d'un seul point,
+   au centre de l'écran, et viennent vers nous, comme si l'on avançait dans l'espace.
+   Chaque ligne (formules, portraits, courbes, figures, matrices, physique) devient un rayon partant du centre,
+   avec sa couleur arc-en-ciel ; les 533 étoiles filent aussi depuis le centre (canevas).
+   Les rangées défilantes d'origine (.da-st) servent de réservoir puis sont cachées (html.gx-fuite). */
+(function gxFuite(n){
+  var host=document.getElementById("decor-anim");
+  var ids=["gx-pr","gx-cb","gx-geo","gx-mat","gx-phy"], ok=host&&host.querySelector(".da-st .da-row");
+  for(var q=0;q<ids.length&&ok;q++) if(!document.getElementById(ids[q])) ok=false;
+  if(!ok){ if((n||0)<80) setTimeout(function(){ gxFuite((n||0)+1); },250); return; }
+  if(document.getElementById("gx-fly")) return;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var rows=[].slice.call(host.querySelectorAll(".da-st .da-row")).filter(function(r){ return r.firstElementChild&&r.firstElementChild.children.length; });
+  rows.sort(function(a,b){ return parseFloat(a.style.top)-parseFloat(b.style.top); });
+  var PROPS=["color","fontSize","fontFamily","fontWeight","fontStyle","textShadow","whiteSpace","filter"];
+  function cloneItem(o){
+    var c=o.cloneNode(true), cs=getComputedStyle(o);
+    for(var k=0;k<PROPS.length;k++) c.style[PROPS[k]]=cs[PROPS[k]];
+    var oe=o.querySelectorAll("b,i,img"), ce=c.querySelectorAll("b,i,img");
+    for(var m=0;m<oe.length;m++){ var s=getComputedStyle(oe[m]); ce[m].style.color=s.color; ce[m].style.fontSize=s.fontSize; ce[m].style.borderColor=s.borderTopColor; }
+    return c;
+  }
+  var fly=document.createElement("div"); fly.id="gx-fly"; host.appendChild(fly);
+  var cv=document.createElement("canvas"); cv.id="gx-warp"; fly.appendChild(cv);
+  var ctx=cv.getContext("2d"), W=0, H=0, F=0, R=0, dpr=Math.min(window.devicePixelRatio||1,2);
+  function size(){ W=innerWidth; H=innerHeight; F=Math.min(W,H)*0.9; R=Math.max(W,H)*0.42; cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+"px"; cv.style.height=H+"px"; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  size(); addEventListener("resize",size);
+  var ZF=7, ZN=0.35, SP=2.6;              /* profondeurs en unités de F ; écart entre deux éléments d'un même rayon */
+  var lanes=[], nl=rows.length, RAYS=3, rnd=Math.random;    /* Jacky 14 h 46 : remplir tout l'espace -> 2 rayons par ligne, distance au centre variable */
+  for(var i=0;i<nl;i++){
+    var kids=[].slice.call(rows[i].firstElementChild.children); kids=kids.slice(0,Math.ceil(kids.length/2)); /* contenu doublé pour la boucle */
+    var pool={pool:kids,next:0};
+    for(var r=0;r<RAYS;r++){
+      var a=((i+r*nl/RAYS+ (r? .5:0))/nl)*2*Math.PI+0.2, L={ca:Math.cos(a),sa:Math.sin(a),P:pool,items:[]};
+      for(var z=ZF-((i+r)%4)*SP/4;z>ZN;z-=SP){ L.items.push(mk(L,z)); }
+      lanes.push(L);
+    }
+  }
+  function mk(L,z){
+    var o=L.P.pool[L.P.next++%L.P.pool.length], e=cloneItem(o); e.className+=" gx-fi"; fly.appendChild(e);
+    return {e:e,z:z,w:e.offsetWidth,h:e.offsetHeight,k:0.5+rnd()*1.1};
+  }
+  /* les 7 galaxies viennent aussi du point de fuite, plus lentement */
+  var gal=[].slice.call(document.querySelectorAll("#gx-anim .gx-g")).map(function(g,ix){
+    var w=document.createElement("div"); w.className="gx-fi gx-fg"; g.style.left="0"; g.style.top="0"; g.style.margin="0"; g.style.position="relative"; w.appendChild(g); fly.insertBefore(w,fly.children[1]||null);
+    var a=rnd()*6.283; return {e:w,z:1+ix*(ZF-1)/7,w:g.offsetWidth,h:g.offsetHeight,ca:Math.cos(a),sa:Math.sin(a),k:0.5+rnd()*0.8};
+  });
+  var NS=533, st=[];
+  for(var s=0;s<NS;s++) st.push(star(rnd()*ZF));
+  function star(z){ var a=rnd()*6.283, r=0.05+Math.pow(rnd(),.6)*2.6; return {x:Math.cos(a)*r,y:Math.sin(a)*r,z:z||ZF,s:0.4+Math.pow(rnd(),3)*2.2}; }
+  document.documentElement.classList.add("gx-fuite");
+  var last=0, V=ZF/22;                      /* un élément met environ 26 s pour aller du point de fuite jusqu'à nous */
+  function frame(t){
+    requestAnimationFrame(frame);
+    var dt=last?Math.min((t-last)/1000,.1):0; last=t;
+    if(!document.documentElement.classList.contains("da-on")||document.hidden) return;
+    var cx=W/2, cy=H/2;
+    ctx.clearRect(0,0,W,H);
+    for(var s=0;s<NS;s++){
+      var p=st[s]; p.z-=dt*V*1.6; if(p.z<0.05){ st[s]=p=star(); }
+      var k=F/(p.z*F), sx=cx+p.x*R*k, sy=cy+p.y*R*k;
+      if(sx<-10||sx>W+10||sy<-10||sy>H+10){ st[s]=star(); continue; }
+      var near=1-p.z/ZF, rr=p.s*(0.35+near*1.6), al=Math.min(1,near*1.4+.15);
+      ctx.globalAlpha=al; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(sx,sy,rr,0,6.283); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    for(var l=0;l<lanes.length;l++){
+      var L=lanes[l];
+      for(var j=0;j<L.items.length;j++){
+        var it=L.items[j]; it.z-=dt*V;
+        if(it.z<ZN){ fly.removeChild(it.e); L.items[j]=it=mk(L,it.z+Math.ceil((ZF-ZN)/SP)*SP); }
+        place(it,L.ca,L.sa,cx,cy);
+      }
+    }
+    for(var g=0;g<gal.length;g++){
+      var G=gal[g]; G.z-=dt*V*0.45;
+      if(G.z<ZN){ G.z+=ZF; var a=rnd()*6.283; G.ca=Math.cos(a); G.sa=Math.sin(a); G.k=0.5+rnd()*0.8; }
+      place(G,G.ca,G.sa,cx,cy);
+    }
+  }
+  function place(it,ca,sa,cx,cy){
+    var sc=1/it.z, x=cx+ca*R*it.k*sc, y=cy+sa*R*it.k*sc;
+    var op=Math.max(0,Math.min(1,(ZF-it.z)/1.5)*Math.min(1,(it.z-ZN)/0.5));
+    it.e.style.opacity=op.toFixed(3); it.e.style.zIndex=Math.round(1000-it.z*50);
+    it.e.style.transform="translate3d("+(x-it.w/2).toFixed(1)+"px,"+(y-it.h/2).toFixed(1)+"px,0) scale("+(sc*0.9).toFixed(3)+")";
+  }
+  requestAnimationFrame(frame);
 })(0);
 </script>
 <!-- /PG-HOME -->
