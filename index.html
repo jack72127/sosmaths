@@ -2574,6 +2574,10 @@ html:not(.da-on) #gx-anim{display:none}#gx-anim{position:absolute;inset:0;overfl
 #gx-fly .gx-fi{position:absolute;left:0;top:0;margin:0;opacity:0;will-change:transform,opacity;white-space:nowrap}
 html.gx-fuite #decor-anim .da-st{display:none!important}
 html.gx-fuite #decor-anim{background-image:none!important;-webkit-animation:none!important;animation:none!important}
+#gx-crawl{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;-webkit-perspective:520px;perspective:520px;-webkit-perspective-origin:50% 50%;perspective-origin:50% 50%}
+#gx-crawl .gx-pl{position:absolute;left:50%;top:50%;width:0;height:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+#gx-crawl .gx-ln{position:absolute;left:0;top:0;white-space:nowrap;display:flex;align-items:center;gap:48px;font-size:150%;will-change:transform,opacity}
+#gx-crawl .gx-ln>*{position:static;margin:0 6px}
 </style>
 <script>
 (function(){
@@ -2760,7 +2764,9 @@ html.gx-fuite #decor-anim{background-image:none!important;-webkit-animation:none
   size(); addEventListener("resize",size);
   var ZF=7, ZN=0.35, SP=2.6;              /* profondeurs en unités de F ; écart entre deux éléments d'un même rayon */
   var lanes=[], nl=rows.length, RAYS=3, rnd=Math.random;    /* Jacky 14 h 46 : remplir tout l'espace -> 2 rayons par ligne, distance au centre variable */
-  for(var i=0;i<nl;i++){
+  /* Jacky 14 h 51 : « défilement sur plusieurs lignes, un peu comme à Star Wars » -> RAYONS=false : lignes posées sur un sol et un plafond en perspective (crawl ci-dessous). true = ancienne version en rayons */
+  var RAYONS=false;
+  for(var i=0;i<nl&&RAYONS;i++){
     var kids=[].slice.call(rows[i].firstElementChild.children); kids=kids.slice(0,Math.ceil(kids.length/2)); /* contenu doublé pour la boucle */
     var pool={pool:kids,next:0};
     for(var r=0;r<RAYS;r++){
@@ -2773,6 +2779,29 @@ html.gx-fuite #decor-anim{background-image:none!important;-webkit-animation:none
     var o=L.P.pool[L.P.next++%L.P.pool.length], e=cloneItem(o); e.className+=" gx-fi"; fly.appendChild(e);
     return {e:e,z:z,w:e.offsetWidth,h:e.offsetHeight,k:0.5+rnd()*1.1};
   }
+  /* Défilement « à la Star Wars » : lignes de formules sur un sol et un plafond en perspective, qui sortent du point de fuite central
+     et avancent vers nous ; une ligne = une catégorie (formules, mathématiciens, courbes, figures, matrices, physique) dans sa couleur. */
+  var CR=document.createElement("div"); CR.id="gx-crawl"; fly.appendChild(CR);
+  var PL=[], LINES=[], YF=-4000, YN=420, GAP=320, VC=95, pools=[];
+  for(var i2=0;i2<nl;i2++){ var kk=[].slice.call(rows[i2].firstElementChild.children); pools.push({pool:kk.slice(0,Math.ceil(kk.length/2)),next:0}); }
+  var cat=0;
+  function fillLine(ln){
+    var P=pools[cat++%pools.length]; ln.innerHTML="";
+    for(var m=0;m<6;m++){ var e=cloneItem(P.pool[P.next++%P.pool.length]); e.style.opacity=""; ln.appendChild(e); }
+  }
+  function plane(sign){
+    var p=document.createElement("div"); p.className="gx-pl"; CR.appendChild(p);
+    var o={el:p,sign:sign,lines:[]};
+    for(var y=YF;y<YN;y+=GAP){ var ln=document.createElement("div"); ln.className="gx-ln"; fillLine(ln); p.appendChild(ln); o.lines.push({el:ln,y:y}); }
+    PL.push(o); return o;
+  }
+  plane(1); plane(-1);
+  function placePlanes(){
+    var hc=Math.max(90,H*0.2);
+    PL[0].el.style.transform="translateY("+hc+"px) rotateX(90deg)";
+    PL[1].el.style.transform="translateY("+(-hc)+"px) rotateX(-90deg)";
+  }
+  placePlanes(); addEventListener("resize",placePlanes);
   /* les 7 galaxies viennent aussi du point de fuite, plus lentement */
   var gal=[].slice.call(document.querySelectorAll("#gx-anim .gx-g")).map(function(g,ix){
     var w=document.createElement("div"); w.className="gx-fi gx-fg"; g.style.left="0"; g.style.top="0"; g.style.margin="0"; g.style.position="relative"; w.appendChild(g); fly.insertBefore(w,fly.children[1]||null);
@@ -2803,6 +2832,16 @@ html.gx-fuite #decor-anim{background-image:none!important;-webkit-animation:none
         var it=L.items[j]; it.z-=dt*V;
         if(it.z<ZN){ fly.removeChild(it.e); L.items[j]=it=mk(L,it.z+Math.ceil((ZF-ZN)/SP)*SP); }
         place(it,L.ca,L.sa,cx,cy);
+      }
+    }
+    for(var q2=0;q2<PL.length;q2++){
+      var pl=PL[q2];
+      for(var u=0;u<pl.lines.length;u++){
+        var Ln=pl.lines[u]; Ln.y+=dt*VC;
+        if(Ln.y>YN){ Ln.y-=pl.lines.length*GAP; fillLine(Ln.el); }
+        var opl=Math.max(0,Math.min(1,(Ln.y-YF)/700)*Math.min(1,(YN-Ln.y)/250));
+        Ln.el.style.opacity=opl.toFixed(3);
+        Ln.el.style.transform="translate(-50%,-50%) translateY("+(pl.sign*Ln.y).toFixed(1)+"px) scale(1.6)";
       }
     }
     for(var g=0;g<gal.length;g++){
