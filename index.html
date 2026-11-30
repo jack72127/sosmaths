@@ -28701,6 +28701,53 @@ var JMC = {
   }
   mkRow("gx-phy", "35.5%", "-360px", "145s", h3);
 })(0);
+window.SOS_STYLE = 2;
+(function() {
+  document.documentElement.classList.add("st02");
+  var c = document.createElement("style");
+  c.textContent = 'html.st02 #ch-accueil:not(.in-grp){display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px)}html.st02 #ch-accueil:not(.in-grp).st02-open{justify-content:flex-start;padding-top:34px}html.st02 #ch-accueil:not(.in-grp)>.eyebrow{text-align:center;position:absolute;top:14px;left:0;right:0}html.st02 #ch-accueil:not(.in-grp)>details>summary{display:none}html.st02 #ch-accueil:not(.in-grp)>details{margin:0}.st02-row{display:none}html.st02 #ch-accueil:not(.in-grp)>.st02-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px;margin:8px 0 14px}.st02-row .hp-btn{padding:16px 26px;font-size:18px;border-radius:999px;box-shadow:0 0 0 4px rgba(255,255,255,.12),0 6px 22px rgba(0,0,0,.55)}.st02-row .hp-btn::after{content:"\u25BE"}.st02-row .hp-btn.on::after{content:"\u25B4"}.st02-row .hp-btn.on{outline:3px solid #fff;outline-offset:2px}@media (max-width:700px){.st02-row .hp-btn{padding:13px 18px;font-size:15px}html.st02 #ch-accueil:not(.in-grp)>.eyebrow{text-align:left;padding:0 150px 0 16px;font-size:11px}}';
+  document.head.appendChild(c);
+  function go() {
+    var H = document.getElementById("ch-accueil"), D = H && [].slice.call(H.querySelectorAll(":scope>details"));
+    if (!H || !D || D.length < 3) return setTimeout(go, 200);
+    if (H.querySelector(".st02-row")) return;
+    var row = document.createElement("div");
+    row.className = "st02-row";
+    H.insertBefore(row, D[0]);
+    D.forEach(function(d) {
+      var sm = d.querySelector(":scope>summary"), b = document.createElement("button");
+      b.type = "button";
+      b.className = "hp-btn";
+      b.textContent = sm.textContent.replace(/CHOISIS TA CLASSE.*/, "CHOISIS TA CLASSE");
+      b.style.background = getComputedStyle(sm).backgroundColor;
+      b.addEventListener("click", function() {
+        var o = !d.open;
+        D.forEach(function(x) {
+          x.open = false;
+        });
+        d.open = o;
+        sync();
+        if (o) d.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      row.appendChild(b);
+      d._b = b;
+    });
+    function sync() {
+      var any = false;
+      D.forEach(function(x) {
+        x._b.classList.toggle("on", x.open);
+        if (x.open) any = true;
+      });
+      H.classList.toggle("st02-open", any);
+    }
+    D.forEach(function(x) {
+      x.addEventListener("toggle", sync);
+    });
+    sync();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})();
 (function gxFuite(n) {
   var host = document.getElementById("decor-anim");
   var ids = ["gx-pr", "gx-cb", "gx-geo", "gx-mat", "gx-phy"], ok = host && host.querySelector(".da-st .da-row");
@@ -28755,13 +28802,25 @@ var JMC = {
   addEventListener("resize", size);
   var ZF = 7, ZN = 0.35, SP = 2.6;
   var lanes = [], nl = rows.length, RAYS = 3, rnd = Math.random;
-  var RAYONS = false;
+  var ST2 = window.SOS_STYLE === 2, RAYONS = ST2;
+  if (ST2) {
+    RAYS = 1;
+    SP = 1.4;
+  }
+  var nUp = Math.ceil(nl / 2), nDn = nl - nUp;
   for (var i = 0; i < nl && RAYONS; i++) {
     var kids = [].slice.call(rows[i].firstElementChild.children);
     kids = kids.slice(0, Math.ceil(kids.length / 2));
     var pool = { pool: kids, next: 0 };
     for (var r = 0; r < RAYS; r++) {
-      var a = (i + r * nl / RAYS + (r ? 0.5 : 0)) / nl * 2 * Math.PI + 0.2, L = { ca: Math.cos(a), sa: Math.sin(a), P: pool, items: [] };
+      var a = (i + r * nl / RAYS + (r ? 0.5 : 0)) / nl * 2 * Math.PI + 0.2;
+      if (ST2) {
+        var up = i % 2 === 0, kq = up ? i / 2 : (i - 1) / 2, nq = up ? nUp : nDn;
+        a = ((up ? 200 : 20) + (kq + 0.5) / nq * 140) * Math.PI / 180;
+      }
+      var rot = a * 180 / Math.PI;
+      if (Math.cos(a) < 0) rot -= 180;
+      var L = { ca: Math.cos(a), sa: Math.sin(a), P: pool, items: [], rot: ST2 ? rot : 0 };
       for (var z = ZF - (i + r) % 4 * SP / 4; z > ZN; z -= SP) {
         L.items.push(mk(L, z));
       }
@@ -28772,12 +28831,12 @@ var JMC = {
     var o2 = L2.P.pool[L2.P.next++ % L2.P.pool.length], e = cloneItem(o2);
     e.className += " gx-fi";
     fly.appendChild(e);
-    return { e, z: z2, w: e.offsetWidth, h: e.offsetHeight, k: 0.5 + rnd() * 1.1 };
+    return { e, z: z2, w: e.offsetWidth, h: e.offsetHeight, k: ST2 ? 1 : 0.5 + rnd() * 1.1 };
   }
   var CR = document.createElement("div");
   CR.id = "gx-crawl";
   fly.appendChild(CR);
-  var LIGNES = true, STARWARS = false, HZ = PH ? 0.3 : 0.18;
+  var LIGNES = !ST2, STARWARS = false, HZ = PH ? 0.3 : 0.18;
   var PL = [], LINES = [], YF = -4200, YN = PH ? 260 : 420, GAP = PH ? 190 : 250, VC = PH ? 70 : 85, pools = [];
   for (var i2 = 0; i2 < nl; i2++) {
     var kk = [].slice.call(rows[i2].firstElementChild.children);
@@ -28808,7 +28867,7 @@ var JMC = {
     PL.push(o2);
     return o2;
   }
-  if (!LIGNES) {
+  if (!LIGNES && !ST2) {
     plane(1);
     if (!STARWARS) plane(-1);
   }
@@ -28916,7 +28975,7 @@ var JMC = {
           fly.removeChild(it.e);
           L2.items[j] = it = mk(L2, it.z + Math.ceil((ZF - ZN) / SP) * SP);
         }
-        place(it, L2.ca, L2.sa, cx, cy);
+        place(it, L2.ca, L2.sa, cx, cy, L2.rot);
       }
     }
     for (var q2 = 0; q2 < PL.length; q2++) {
@@ -28960,12 +29019,12 @@ var JMC = {
       place(G, G.ca, G.sa, cx, cy);
     }
   }
-  function place(it, ca, sa, cx, cy) {
+  function place(it, ca, sa, cx, cy, rot2) {
     var sc = 1 / it.z, x = cx + ca * R * it.k * sc, y = cy + sa * R * it.k * sc;
     var op = Math.max(0, Math.min(1, (ZF - it.z) / 1.5) * Math.min(1, (it.z - ZN) / 0.5));
     it.e.style.opacity = op.toFixed(3);
     it.e.style.zIndex = Math.round(1e3 - it.z * 50);
-    it.e.style.transform = "translate3d(" + (x - it.w / 2).toFixed(1) + "px," + (y - it.h / 2).toFixed(1) + "px,0) scale(" + (sc * 0.9).toFixed(3) + ")";
+    it.e.style.transform = "translate3d(" + (x - it.w / 2).toFixed(1) + "px," + (y - it.h / 2).toFixed(1) + "px,0) scale(" + (sc * 0.9).toFixed(3) + ")" + (rot2 ? " rotate(" + rot2.toFixed(1) + "deg)" : "");
   }
   requestAnimationFrame(frame);
 })(0);
