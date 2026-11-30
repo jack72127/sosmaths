@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>SOSMATHS — abonnement</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:18px/1.4 system-ui,sans-serif;background:#F6F8FB;color:#17233B}</style>
+</head><body><p>⏳ Retour sur SOSMATHS…</p>
+<script>
+/* retour de la page de paiement Stripe (Jacky 2026-11-29) : on garde le numéro du paiement puis on revient à l'accueil, qui le vérifie */
+try{ var q=new URLSearchParams(location.search).get('abo'); if(q) sessionStorage.setItem('ab-sid',q); }catch(e){}
+location.replace('../');
+</script>
+<noscript><p><a href="../">Revenir sur SOSMATHS</a></p></noscript>
+</body></html>
