@@ -28814,13 +28814,16 @@ window.SOS_STYLE = 2;
     var pool = { pool: kids, next: 0 };
     for (var r = 0; r < RAYS; r++) {
       var a = (i + r * nl / RAYS + (r ? 0.5 : 0)) / nl * 2 * Math.PI + 0.2;
+      var x0 = 0.5, up = true;
       if (ST2) {
-        var up = i % 2 === 0, kq = up ? i / 2 : (i - 1) / 2, nq = up ? nUp : nDn;
-        a = ((up ? 200 : 20) + (kq + 0.5) / nq * 140) * Math.PI / 180;
+        up = i % 2 === 0;
+        var kq = up ? i / 2 : (i - 1) / 2, nq = up ? nUp : nDn;
+        x0 = (kq + 0.5) / nq;
+        a = (up ? -90 + (x0 - 0.5) * 110 : 90 - (x0 - 0.5) * 110) * Math.PI / 180;
       }
       var rot = a * 180 / Math.PI;
       if (Math.cos(a) < 0) rot -= 180;
-      var L = { ca: Math.cos(a), sa: Math.sin(a), P: pool, items: [], rot: ST2 ? rot : 0 };
+      var L = { ca: Math.cos(a), sa: Math.sin(a), P: pool, items: [], rot: ST2 ? rot : 0, x0, up };
       for (var z = ZF - (i + r) % 4 * SP / 4; z > ZN; z -= SP) {
         L.items.push(mk(L, z));
       }
@@ -28944,6 +28947,7 @@ window.SOS_STYLE = 2;
     requestAnimationFrame(frame);
     var dt = last ? Math.min((t - last) / 1e3, 0.1) : 0;
     last = t;
+    if (ST2) band(t);
     if (!document.documentElement.classList.contains("da-on") || document.hidden) return;
     var cx = W / 2, cy = H * (STARWARS ? HZ : 0.5);
     ctx.clearRect(0, 0, W, H);
@@ -28975,7 +28979,8 @@ window.SOS_STYLE = 2;
           fly.removeChild(it.e);
           L2.items[j] = it = mk(L2, it.z + Math.ceil((ZF - ZN) / SP) * SP);
         }
-        place(it, L2.ca, L2.sa, cx, cy, L2.rot);
+        if (ST2) place2(it, L2);
+        else place(it, L2.ca, L2.sa, cx, cy, L2.rot);
       }
     }
     for (var q2 = 0; q2 < PL.length; q2++) {
@@ -29018,6 +29023,28 @@ window.SOS_STYLE = 2;
       }
       place(G, G.ca, G.sa, cx, cy);
     }
+  }
+  var BY = H / 2, BH = 70, bandT = 0;
+  function band(t) {
+    if (t - bandT < 500) return;
+    bandT = t;
+    var r2 = document.querySelector(".st02-row");
+    if (r2 && r2.offsetHeight) {
+      var q2 = r2.getBoundingClientRect();
+      BY = q2.top + q2.height / 2;
+      BH = q2.height / 2 + 28;
+    } else {
+      BY = H / 2;
+      BH = 70;
+    }
+  }
+  function place2(it, L2) {
+    var t = Math.max(0, Math.min(1, (ZF - it.z) / (ZF - ZN))), d = Math.pow(t, 1.5) * Math.max(W, H) * 0.75, sc = 0.12 + t * 1.25;
+    var x = L2.x0 * W + L2.ca * d, y = BY + (L2.up ? -BH : BH) + L2.sa * d;
+    var op = Math.min(1, t / 0.12) * Math.min(1, (1 - t) / 0.12);
+    it.e.style.opacity = op.toFixed(3);
+    it.e.style.zIndex = Math.round(t * 1e3);
+    it.e.style.transform = "translate3d(" + (x - it.w / 2).toFixed(1) + "px," + (y - it.h / 2).toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ") rotate(" + L2.rot.toFixed(1) + "deg)";
   }
   function place(it, ca, sa, cx, cy, rot2) {
     var sc = 1 / it.z, x = cx + ca * R * it.k * sc, y = cy + sa * R * it.k * sc;
