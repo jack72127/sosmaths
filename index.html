@@ -34,6 +34,7 @@
 <!-- /SEO-SOSMATHS -->
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153185,7 +153186,7 @@ function top(back,lab){ return '<div class="thm-top"><button class="thm-back" da
 function wire(){ root.querySelectorAll('[data-b]').forEach(function(b){ b.onclick=function(){ var v=b.getAttribute('data-b'); if(v==='x') close(); else if(v==='home') open('home'); else open('theme',v); }; }); }
 
 function vHome(){
-  var h=top('x','Accueil')+'<div class="thm-h">🧩 Les thèmes de maths</div><div class="thm-sub">Du collège au lycée. Dans chaque thème, des niveaux de plus en plus difficiles : 20 questions par niveau, et le niveau suivant s’ouvre avec <b>19/20 ou plus</b>.</div><div class="thm-grid">';
+  var h=top(window.THM_DEMO?'home':'x',window.THM_DEMO?'Thèmes':'Accueil')+'<div class="thm-h">🧩 Les thèmes de maths</div><div class="thm-sub">Du collège au lycée. Dans chaque thème, des niveaux de plus en plus difficiles : 20 questions par niveau, et le niveau suivant s’ouvre avec <b>19/20 ou plus</b>.</div><div class="thm-grid">';
   TH.forEach(function(t){ var n=t.lv?t.lv.length:0, d=done(t), tag=!t.lv?'🚧 bientôt':owned(t)?(d===n?'🏆 terminé':d+'/'+n+' niveaux'):'🔒 '+PRIX;
     h+='<button class="thm-card'+(t.lv?'':' soon')+'" data-t="'+t.id+'"><span class="tag">'+tag+'</span><span class="i">'+t.ico+'</span><span class="n">'+t.t+'</span>'+(t.lv?'<div class="thm-bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>':'')+'</button>'; });
   root.innerHTML=h+'</div>'; wire();
@@ -153258,9 +153259,11 @@ function entry(){
   var b=document.createElement('button'); b.id='thm-entry'; b.type='button'; b.className='thm-entry'; b.innerHTML='🧩 THÈMES DE MATHS';
   b.onclick=function(){ open('home'); };
   if(!document.getElementById('thm-css')){ var s=document.createElement('style'); s.id='thm-css'; s.textContent=CSS; document.head.appendChild(s); }
-  var s2=document.createElement('style'); s2.textContent='#thm-entry{position:absolute;left:12px;top:244px;top:calc(env(safe-area-inset-top,0px) + 244px);z-index:61;display:none}'
-    +(window.THM_PUBLIC?'#ch-accueil:not(.in-grp) #thm-entry{display:inline-flex}':'html.el-adm #ch-accueil:not(.in-grp) #thm-entry,html.el-tout #ch-accueil:not(.in-grp) #thm-entry{display:inline-flex}')
-    +'@media (max-width:700px){#thm-entry{top:240px;top:calc(env(safe-area-inset-top,0px) + 240px)}}';
+  /* Jacky 2026-12-08 « ok publie » : visible pour tous (sous « Se connecter ») ; admin et fils : sous « Choisis ta classe » */
+  var S='env(safe-area-inset-top,0px)', s2=document.createElement('style'); s2.textContent='#thm-entry{position:absolute;left:222px;top:128px;top:calc('+S+' + 128px);z-index:61;display:none}'
+    +(window.THM_PUBLIC===false?'html.el-adm #ch-accueil:not(.in-grp) #thm-entry,html.el-tout #ch-accueil:not(.in-grp) #thm-entry{display:inline-flex}':'#ch-accueil:not(.in-grp) #thm-entry{display:inline-flex}')
+    +'html.el-adm #thm-entry,html.el-tout #thm-entry{left:12px;top:244px;top:calc('+S+' + 244px)}'
+    +'@media (max-width:700px){#thm-entry{left:12px;top:130px;top:calc('+S+' + 130px)}html.da-on #ch-accueil:not(.in-grp)>.eyebrow{top:176px!important}html.el-adm #thm-entry,html.el-tout #thm-entry{top:240px;top:calc('+S+' + 240px)}html.el-adm #ch-accueil:not(.in-grp)>.eyebrow,html.el-tout #ch-accueil:not(.in-grp)>.eyebrow{top:290px!important}}';
   document.head.appendChild(s2); acc.appendChild(b);
 }
 window.THM={_st:function(){ return st; },open:open,close:close,themes:TH,seuil:SEUIL,_gen:function(tid,i){ return TBY[tid].lv[i].g(); }};
