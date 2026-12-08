@@ -42,6 +42,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153423,17 +153424,37 @@ function who(){ try{ return JSON.parse(sessionStorage.getItem('ac-cur')||'null')
 function addPaid(id){ var p=ld('thm-paid'); p[id]=Date.now(); sv('thm-paid',p); }
 function pay(t,pf,btn){ var m=document.getElementById('thm-pmsg'); btn.disabled=true; btn.textContent='⏳ Ouverture du paiement…';
   var S=who(), el=S&&S.id&&!S.adm?{id:S.id,prenom:S.prenom||'',nom:S.nom||''}:null;
+  if(!el){ var pe=document.getElementById('thm-pre'), no=document.getElementById('thm-nom'); el={prenom:(pe&&pe.value||'').trim(),nom:(no&&no.value||'').trim()};
+    if(!el.prenom||!el.nom){ btn.disabled=false; btn.textContent=pf?'🌺 Polynésie : 1 260 F par carte':'💳 Payer 10 € par carte'; if(m) m.textContent='✏️ Écris ton prénom et ton NOM.'; (el.prenom?no:pe).focus(); return; } }
   api({action:'thm_checkout',theme:t.id,titre:t.t,pf:pf?1:0,retour:location.origin+location.pathname,eleve:el}).then(function(r){
     if(r&&r.ok&&r.url){ location.href=r.url; return; } throw new Error((r&&r.msg)||'Paiement indisponible'); })
    .catch(function(e){ btn.disabled=false; btn.textContent=pf?'🌺 Polynésie : 1 260 F par carte':'💳 Payer 10 € par carte'; if(m) m.textContent='😕 '+(/fetch|network|json/i.test(e.message)?'Le paiement n’a pas pu s’ouvrir.':e.message)+' Réessaie dans un moment.'; }); }
 var listed=false;
-function syncPaid(){ if(listed||!payOn()) return; var S=who(); if(!S||!S.id||S.adm) return; listed=true;
-  api({action:'thm_list',id:S.id}).then(function(r){ if(r&&r.ok&&r.themes&&r.themes.length){ r.themes.forEach(addPaid); if(root&&root.querySelector('.thm-grid')) open('home'); } }).catch(function(){ listed=false; }); }
-function retourPaiement(){ var m=/[?&]thm=([^&#]+)/.exec(location.search||''); if(!m) return; var sid=decodeURIComponent(m[1]);
+function syncPaid(cb){ if(listed||!payOn()) return; var S=who(); if(!S||!S.id||S.adm) return; listed=true;
+  api({action:'thm_list',id:S.id}).then(function(r){ if(!(r&&r.ok)) return; (r.themes||[]).forEach(addPaid);
+    var b=ld('thm-best'), nb=r.best||{}; Object.keys(nb).forEach(function(t){ if(t==='_last') return; b[t]=b[t]||{}; Object.keys(nb[t]||{}).forEach(function(k){ if((+nb[t][k]||0)>(b[t][k]||0)) b[t][k]=+nb[t][k]; }); }); sv('thm-best',b);
+    if(nb._last&&TBY[nb._last.t]) sv('thm-last',nb._last);
+    if(cb) cb(); else if(root&&root.querySelector('.thm-grid')) open('home'); }).catch(function(){ listed=false; }); }
+function saveProg(tid,i){ sv('thm-last',{t:tid,i:i}); var S=who(); if(!payOn()||!S||!S.id||S.adm) return; api({action:'thm_save',id:S.id,best:ld('thm-best'),last:{t:tid,i:i}}).catch(function(){}); }
+/* Jacky 2026-12-08 01:56 : à la connexion, souhaiter la bienvenue au prénom et ouvrir directement là où il s'était arrêté */
+function reprendre(S,code){ var L=ld('thm-last'); var t=L.t&&TBY[L.t]?L.t:null;
+  if(t) open('theme',t); else open('home');
+  if(!root) return; var d=document.createElement('div'); d.className='thm-hi';
+  d.innerHTML='<div style="font-size:34px">👋</div><b>Bienvenue '+String(S.prenom||'').replace(/[<>&"]/g,'')+' !</b>'+(code?'<div>Ton code d’accès : <b class="thm-code">'+code+'</b><br><small>Il t’a aussi été envoyé par e-mail. Garde-le pour revenir sur n’importe quel appareil.</small></div>':'')+(t?'<div>On reprend où tu t’étais arrêté'+(L.i!=null&&TBY[t].lv&&TBY[t].lv[L.i]?' : niveau '+(L.i+1)+' · '+TBY[t].lv[L.i].t:'')+'.</div>':'');
+  var tp=root.querySelector('.thm-top'); if(tp) tp.parentNode.insertBefore(d,tp.nextSibling); if(code) boom(root);
+  var lv=t&&root.querySelector('[data-l="'+(L.i||0)+'"]'); if(lv) setTimeout(function(){ lv.scrollIntoView({block:'center',behavior:'smooth'}); lv.classList.add('thm-shake'); },400); }
+var lastId=null;
+function watch(){ var S=who(), id=S&&S.id&&!S.adm?S.id:null; if(id===lastId) return; var was=lastId; lastId=id; if(!id||was===undefined) return;
+  if(S.thm){ listed=false; syncPaid(function(){ reprendre(S); }); } else { listed=false; syncPaid(); } }
+function retourPaiement(){ var hh=null; try{ hh=JSON.parse(sessionStorage.getItem('thm-hello')||'null'); sessionStorage.removeItem('thm-hello'); }catch(e){}
+  if(hh){ sv('thm-last',{t:hh.t,i:0}); var S0=who(); lastId=S0&&S0.id; if(S0) reprendre(S0,hh.code); return; }
+  var m=/[?&]thm=([^&#]+)/.exec(location.search||''); if(!m) return; var sid=decodeURIComponent(m[1]);
   try{ history.replaceState(null,'',location.pathname+(location.hash||'')); }catch(e){}
   if(sid==='annule'){ setTimeout(function(){ open('home'); },300); return; }
   var essai=0; (function go(){ api({action:'thm_valider',sid:sid}).then(function(r){
-    if(r&&r.ok&&r.theme){ addPaid(r.theme); open('theme',r.theme); if(root){ boom(root); var d=document.createElement('div'); d.className='thm-sub'; d.style.textAlign='center'; d.innerHTML='<b>Merci ! Le thème « '+(TBY[r.theme]?TBY[r.theme].t:r.titre)+' » est débloqué.</b>'; var pth=root.querySelector('.thm-path'); if(pth) pth.parentNode.insertBefore(d,pth); } return; }
+    if(r&&r.ok&&r.theme){ addPaid(r.theme);
+      if(r.e&&r.e.id){ var cur=who(); if(!cur||!cur.id){ try{ sessionStorage.setItem('ac-cur',JSON.stringify(r.e)); sessionStorage.setItem('thm-hello',JSON.stringify({code:r.code,t:r.theme})); }catch(e){} location.reload(); return; } }
+      sv('thm-last',{t:r.theme,i:0}); open('theme',r.theme); if(root){ boom(root); var d=document.createElement('div'); d.className='thm-hi'; d.innerHTML='<b>Merci ! Le thème « '+(TBY[r.theme]?TBY[r.theme].t:r.titre)+' » est débloqué.</b>'; var tp=root.querySelector('.thm-top'); if(tp) tp.parentNode.insertBefore(d,tp.nextSibling); } return; }
     if(r&&r.err==='attente'&&essai++<6){ setTimeout(go,3000); return; }
     open('home'); }).catch(function(){ if(essai++<3) setTimeout(go,3000); }); })(); }
 function free(){ return window.THM_FREE||['relatifs']; }
@@ -153482,6 +153503,9 @@ var CSS='#thm{position:fixed;inset:0;z-index:9980;overflow:auto;-webkit-overflow
 +'.thm-box{display:inline-block;min-width:1.1em;padding:0 .2em;border:2px dashed #0ea5e9;border-radius:6px;color:#0ea5e9;font-family:system-ui,sans-serif;font-size:.8em;line-height:1.2}.thm-q sup .thm-box{font-size:1.25em;line-height:1;border-width:1.5px}.thm-hint{font-size:15px;font-weight:500;color:#64748b;font-family:system-ui,sans-serif}.thm-back{max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
 +'.thm-py{text-align:left;font:500 17px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px 14px;margin:0 0 8px;white-space:pre;overflow-x:auto}'
 +'.thm-vec{position:relative;display:inline-block;padding-top:.25em}.thm-vec::after{content:"→";position:absolute;left:0;right:0;top:-.38em;font-size:.75em;text-align:center;font-style:normal}.thm-col{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;padding:0 .35em;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:.7em;line-height:1.2;margin:0 .15em;font-family:KaTeX_Main,"Times New Roman",serif}'
++'.thm-hi{max-width:640px;margin:0 auto 14px;background:linear-gradient(135deg,rgba(250,204,21,.25),rgba(34,197,94,.2));border:1.5px solid rgba(253,230,138,.6);border-radius:18px;padding:14px 16px;text-align:center;font-size:18px}.thm-hi>div{margin-top:6px}.thm-code{font-size:28px;letter-spacing:3px;color:#FDE68A}'
++'.thm-id{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}.thm-id input{flex:1 1 140px;min-width:0;font:600 17px system-ui;border-radius:12px;border:0;padding:12px}'
++'.thm-tr{background:#5EEAD4!important;margin:0 auto 14px!important}'
 +'.thm-ch.w{grid-template-columns:1fr}.thm-ch.w button{font-size:22px!important;font-weight:500!important}#thm i.v{font-family:KaTeX_Math,"Latin Modern Math","Cambria Math","Times New Roman",serif;font-style:italic;font-weight:500}.thm-ch button sup,.thm-q sup{font-size:.62em}'
 +'.thm-ch button.ok{background:#16a34a}.thm-ch button.ko{background:#dc2626}'
 +'.thm-ex{margin-top:12px;background:rgba(255,255,255,.12);border-left:5px solid #facc15;border-radius:12px;padding:12px 14px;font-size:17px}.thm-ex .r{font-weight:800;color:#fde68a}'
@@ -153501,7 +153525,7 @@ function open(view,a,b){
   if(!document.getElementById('thm-css')){ var s=document.createElement('style'); s.id='thm-css'; s.textContent=CSS; document.head.appendChild(s); }
   if(!root){ root=document.createElement('div'); root.id='thm'; document.body.appendChild(root); document.documentElement.style.overflow='hidden'; }
   if(keyH){ document.removeEventListener('keydown',keyH); keyH=null; }
-  root.scrollTop=0; (view==='theme'?vTheme(a):view==='play'?vPlay(a,b):vHome());
+  root.scrollTop=0; (view==='theme'?vTheme(a):view==='play'?vPlay(a,b):view==='train'?vTrain(a):vHome());
 }
 function close(){ if(keyH){ document.removeEventListener('keydown',keyH); keyH=null; } if(root){ root.remove(); root=null; } document.documentElement.style.overflow=''; }
 function top(back,lab){ return '<div class="thm-top"><button class="thm-back" data-b="'+back+'">← '+lab+'</button><span class="thm-sig">fait par SOSMATHS</span></div>'; }
@@ -153523,12 +153547,15 @@ function vHome(){
 function vTheme(tid){
   var t=TBY[tid], D=DOM.filter(function(d){ return d[0]===t.dom.split(' ')[0]; })[0], h=top('home','Thèmes')+'<div class="thm-sub" style="margin-bottom:2px;font-weight:800;color:'+D[3]+'">'+D[1]+' '+D[2]+'</div><div class="thm-h">'+t.ico+' '+t.t+'</div>';
   if(!t.lv){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🚧</div><p>Ce thème est en construction.<br>Ses niveaux arrivent bientôt.</p></div>'; wire(); return; }
-  if(!owned(t)){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🔒</div><p>Débloque ce thème et tous ses niveaux.</p><div class="px">'+PRIX+'</div><p>Paiement unique, sans abonnement, valable sans limite de durée.</p>'+(payOn()?'<button class="thm-nx" data-pay="0">💳 Payer 10 € par carte</button><button class="thm-nx" data-pay="1" style="background:#5EEAD4">🌺 Polynésie : 1 260 F par carte</button><p style="font-size:14px;opacity:.8;margin-top:10px">En Polynésie : 1 200 F + 5 % de frais bancaires.</p><p id="thm-pmsg"></p>':'<p>Le paiement en ligne arrive bientôt.</p>')+'</div>'; wire();
-    root.querySelectorAll('[data-pay]').forEach(function(pb){ pb.onclick=function(){ pay(t,pb.getAttribute('data-pay')==='1',pb); }; }); return; }
-  h+='<div class="thm-sub">'+done(t)+' niveau'+(done(t)>1?'x':'')+' réussi'+(done(t)>1?'s':'')+' sur '+t.lv.length+'. Il faut 19/20 pour ouvrir le niveau suivant.</div><div class="thm-path">';
+  if(!owned(t)){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🔒</div><p>Débloque ce thème et tous ses niveaux.</p><div class="px">'+PRIX+'</div><p>Paiement unique, sans abonnement, valable sans limite de durée.</p>'+(payOn()?(who()&&who().id?'':'<div class="thm-id"><input id="thm-pre" placeholder="Prénom" autocomplete="given-name"><input id="thm-nom" placeholder="NOM" autocomplete="family-name" autocapitalize="characters"></div><p style="font-size:14px;opacity:.85">Tu recevras par e-mail ton code d’accès pour revenir et continuer où tu t’es arrêté. Déjà un code ? <a href="#" id="thm-lg" style="color:#FDE68A">Connecte-toi</a></p>')+'<button class="thm-nx" data-pay="0">💳 Payer 10 € par carte</button><button class="thm-nx" data-pay="1" style="background:#5EEAD4">🌺 Polynésie : 1 260 F par carte</button><p style="font-size:14px;opacity:.8;margin-top:10px">En Polynésie : 1 200 F + 5 % de frais bancaires.</p><p id="thm-pmsg"></p>':'<p>Le paiement en ligne arrive bientôt.</p>')+'</div>'; wire();
+    root.querySelectorAll('[data-pay]').forEach(function(pb){ pb.onclick=function(){ pay(t,pb.getAttribute('data-pay')==='1',pb); }; });
+    var lg=document.getElementById('thm-lg'); if(lg) lg.onclick=function(e){ e.preventDefault(); if(window.ELEVE) ELEVE.login(function(){ open('theme',t.id); }); }; return; }
+  h+='<div class="thm-sub">'+done(t)+' niveau'+(done(t)>1?'x':'')+' réussi'+(done(t)>1?'s':'')+' sur '+t.lv.length+'. Il faut 19/20 pour ouvrir le niveau suivant. Tu peux refaire un niveau quand tu veux : les nombres changent à chaque fois.</div>'
+    +(done(t)||adm()?'<button class="thm-nx thm-tr" data-tr="1">🔁 Entraînement continu sur mes niveaux réussis</button>':'')+'<div class="thm-path">';
   t.lv.forEach(function(L,i){ var b=best(tid,i), o=lvOpen(tid,i), ok=b>=SEUIL;
     h+='<button class="thm-lv'+(ok?' ok':o?'':' lock')+'" data-l="'+i+'"><span class="c">'+(ok?'✓':o?(i+1):'🔒')+'</span><span><span class="tt">Niveau '+(i+1)+' · '+L.t+'</span><br><span class="dd">'+L.d+'</span></span><span class="sc">'+(b?b+'/20':'')+'</span></button>'; });
   root.innerHTML=h+'</div>'; wire();
+  var trb=root.querySelector('[data-tr]'); if(trb) trb.onclick=function(){ open('train',tid); };
   root.querySelectorAll('[data-l]').forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute('data-l'); if(!lvOpen(tid,i)){ b.classList.remove('thm-shake'); void b.offsetWidth; b.classList.add('thm-shake'); return; } open('play',tid,i); }; });
 }
 function vPlay(tid,i){
@@ -153536,13 +153563,20 @@ function vPlay(tid,i){
   for(var k=0,tries=0;k<NQ&&tries<400;tries++){ var q=L.g(), key=q.q+'|'+q.a; if(seen[key]&&tries<300) continue; seen[key]=1; Q.push(q); k++; }
   st={tid:tid,i:i,Q:Q,n:0,ok:0,res:[]}; next();
 }
+/* Jacky 2026-12-08 01:56 : « refaire les niveaux passés en changeant les valeurs, comme un entraînement continu » : questions sans fin, tirées au hasard dans les niveaux réussis */
+function vTrain(tid){ var t=TBY[tid], L=[]; t.lv.forEach(function(x,i){ if(best(tid,i)>=SEUIL||adm()) L.push(i); }); if(!L.length) L=[0];
+  st={tid:tid,train:1,lvs:L,Q:[],n:0,ok:0,res:[],serie:0}; next(); }
 function next(){
   if(keyH){ document.removeEventListener('keydown',keyH); keyH=null; }
-  var t=TBY[st.tid], L=t.lv[st.i];
-  if(st.n>=NQ) return end();
-  var q=st.Q[st.n], dots='';
-  for(var j=0;j<NQ;j++) dots+='<i class="'+(j<st.n?(st.res[j]?'g':'b'):j===st.n?'c':'')+'"></i>';
-  var h=top(st.tid,t.t)+'<div class="thm-play"><div class="thm-sub" style="margin-bottom:8px"><b>Niveau '+(st.i+1)+' · '+L.t+'</b> — question '+(st.n+1)+'/20 · '+st.ok+' ✓</div><div class="thm-dots">'+dots+'</div><div class="thm-q"><div>'+q.q+'</div></div>';
+  var t=TBY[st.tid];
+  if(st.train&&!st.Q[st.n]){ st.i=P(st.lvs); st.Q[st.n]=t.lv[st.i].g(); }
+  var L=t.lv[st.i];
+  if(!st.train&&st.n>=NQ) return end();
+  var q=st.Q[st.n], dots='', h;
+  if(st.train){ var rk='thm-train', rec=ld(rk)[st.tid]||0, sr=0; for(var z=st.n-1;z>=0&&st.res[z];z--) sr++;
+    h=top(st.tid,t.t)+'<div class="thm-play"><div class="thm-sub" style="margin-bottom:8px"><b>🔁 Entraînement continu</b> — '+st.ok+' bonne'+(st.ok>1?'s':'')+' réponse'+(st.ok>1?'s':'')+' sur '+st.n+' · série '+sr+' 🔥 · record '+rec+'<br><small>Niveau '+(st.i+1)+' · '+L.t+'</small></div><div class="thm-q"><div>'+q.q+'</div></div>'; }
+  else { for(var j=0;j<NQ;j++) dots+='<i class="'+(j<st.n?(st.res[j]?'g':'b'):j===st.n?'c':'')+'"></i>';
+  h=top(st.tid,t.t)+'<div class="thm-play"><div class="thm-sub" style="margin-bottom:8px"><b>Niveau '+(st.i+1)+' · '+L.t+'</b> — question '+(st.n+1)+'/20 · '+st.ok+' ✓</div><div class="thm-dots">'+dots+'</div><div class="thm-q"><div>'+q.q+'</div></div>'; }
   if(q.t==='num') h+='<div class="thm-ans" id="thm-a"></div><div class="thm-kp">'+(q.fr?['7','8','9','del','4','5','6','−','1','2','3','/','0',',','ent']:['7','8','9','del','4','5','6','−','1','2','3',',','0','ent']).map(function(k){
       return k==='del'?'<button class="del" data-k="del">⌫</button>':k==='ent'?'<button class="ent" data-k="ent" style="grid-column:span '+(q.fr?2:3)+'">Entrée ↵</button>':'<button data-k="'+k+'">'+k+'</button>'; }).join('')+'</div>';
   else h+='<div class="thm-ch'+(q.wide?' w':'')+'">'+q.ch.map(function(c,ci){ return '<button data-c="'+ci+'">'+c+'</button>'; }).join('')+'</div>';
@@ -153559,6 +153593,7 @@ function next(){
       ok=Math.abs(x-q.a)<1e-9&&(!q.irr||ir); A.classList.add(ok?'ok':'ko'); }
     else ok=v===q.a;
     answered=true; st.res[st.n]=ok; if(ok) st.ok++; bip(ok);
+    if(st.train&&ok){ var sr2=0; for(var z2=st.n;z2>=0&&st.res[z2];z2--) sr2++; var R0=ld('thm-train'); if(sr2>(R0[st.tid]||0)){ R0[st.tid]=sr2; sv('thm-train',R0); } }
     if(q.t==='qcm') root.querySelectorAll('[data-c]').forEach(function(b){ var c=q.ch[+b.getAttribute('data-c')]; if(c===q.a) b.classList.add('ok'); else if(c===v) b.classList.add('ko'); });
     var fb=document.getElementById('thm-fb');
     if(ok){ fb.innerHTML='<div class="thm-ex">✅ '+q.ex+'</div>'; setTimeout(function(){ if(st&&root){ st.n++; next(); } },1300); }
@@ -153574,7 +153609,7 @@ function next(){
 }
 function end(){
   var t=TBY[st.tid], s=st.ok, was=best(st.tid,st.i), ok=s>=SEUIL, last=st.i===t.lv.length-1;
-  setBest(st.tid,st.i,s);
+  setBest(st.tid,st.i,s); saveProg(st.tid,ok&&!last?st.i+1:st.i);
   try{ if(window.ELEVE&&ELEVE.thm) ELEVE.thm(st.tid,st.i+1,s); }catch(e){}
   var msg=ok?(last?'Tu as terminé tout le thème « '+t.t+' » ! 🏆':(was>=SEUIL?'Niveau réussi.':'Le niveau '+(st.i+2)+' est ouvert !')):'Il faut 19/20 pour ouvrir le niveau suivant. Encore un effort, tu vas y arriver !';
   root.innerHTML=top(st.tid,t.t)+'<div class="thm-end"><div style="font-size:46px">'+(ok?'🏆':s>=15?'💪':'📘')+'</div><div class="big">'+s+'<span style="font-size:36px">/20</span></div><div class="msg">'+msg+'</div><div class="row">'
@@ -153600,7 +153635,7 @@ function entry(){
 window.THM={doms:DOM,_st:function(){ return st; },open:open,close:close,themes:TH,seuil:SEUIL,_gen:function(tid,i){ return TBY[tid].lv[i].g(); }};
 if(!window.THM_DEMO){ var iv=setInterval(entry,800); entry(); setTimeout(function(){ clearInterval(iv); },60000); }
 if(/^#themes/.test(location.hash||'')) setTimeout(function(){ open('home'); },300);
-if(!window.THM_DEMO) setTimeout(retourPaiement,600);
+if(!window.THM_DEMO){ setTimeout(retourPaiement,600); setTimeout(function(){ var S=who(); if(lastId===null) lastId=S&&S.id&&!S.adm?S.id:null; setInterval(watch,1000); },1500); }
 })();
 
 </script>
