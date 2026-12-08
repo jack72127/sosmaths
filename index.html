@@ -35,6 +35,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153103,14 +153104,18 @@ var REL=[
  }}
 ];
 
-/* ---------- les 20 thèmes (collège + lycée, sans classes) ---------- */
+/* ---------- grands domaines (Jacky 2026-12-08 : « rassembler dans des plus grands thèmes, algèbre, analyse, probabilité, statistiques, géométrie » + « arithmétique », « algorithmique ») ---------- */
+var DOM=[['alg','🧮','Algèbre','#0ea5e9'],['ari','🧱','Arithmétique','#f59e0b'],['ana','📈','Analyse','#a855f7'],['geo','📐','Géométrie','#22c55e'],['sta','📋','Statistiques','#ec4899'],['pro','🎲','Probabilités','#ef4444'],['algo','💻','Algorithmique','#14b8a6']];
 var TH=[
- ['nombres','🔢','Nombres et calculs'],['fractions','🍕','Fractions'],['relatifs','±','Nombres relatifs',REL],['puissances','⚡','Puissances et racines'],
- ['arith','🧱','Arithmétique'],['litteral','✏️','Calcul littéral'],['equations','⚖️','Équations et inéquations'],['propor','📊','Proportionnalité et pourcentages'],
- ['fonctions','📈','Fonctions'],['suites','🔁','Suites'],['derivation','📉','Dérivation et variations'],['explog','🚀','Exponentielle et logarithme'],
- ['integrales','∫','Intégrales et primitives'],['geoplane','📐','Géométrie plane'],['trigo','🔺','Trigonométrie'],['vecteurs','➡️','Vecteurs et repères'],
- ['espace','🧊','Géométrie dans l’espace'],['stats','📋','Statistiques'],['probas','🎲','Probabilités'],['algo','💻','Algorithmique']
-].map(function(x){ return {id:x[0],ico:x[1],t:x[2],lv:x[3]||null}; });
+ ['alg','nombres','🔢','Nombres et calculs'],['alg','fractions','🍕','Fractions'],['alg','relatifs','±','Nombres relatifs',REL],['alg','puissances','⚡','Puissances et racines'],
+ ['alg','litteral','✏️','Calcul littéral'],['alg','equations','⚖️','Équations et inéquations'],['alg','propor','💶','Proportionnalité et pourcentages'],
+ ['ari','divis','➗','Multiples et diviseurs'],['ari','premiers','🔑','Nombres premiers'],['ari','diveucl','🧾','Division euclidienne'],['ari','pgcd','🔗','PGCD et PPCM'],['ari','congru','🕐','Congruences'],
+ ['ana','fonctions','📈','Fonctions'],['ana','suites','🔁','Suites'],['ana','derivation','📉','Dérivation et variations'],['ana','explog','🚀','Exponentielle et logarithme'],['ana','integrales','∫','Intégrales et primitives'],
+ ['geo','geoplane','📐','Géométrie plane'],['geo','trigo','🔺','Trigonométrie'],['geo','vecteurs','➡️','Vecteurs et repères'],['geo','espace','🧊','Géométrie dans l’espace'],
+ ['sta','donnees','🗂️','Organiser des données'],['sta','indic','📊','Moyenne, médiane, quartiles'],['sta','dispersion','📏','Étendue et écart type'],['sta','deuxvar','📉','Deux variables'],
+ ['pro','probsimple','🎲','Probabilités simples'],['pro','arbres','🌳','Arbres et conditionnelles'],['pro','va','🎰','Variables aléatoires'],['pro','lois','🔔','Lois de probabilité'],
+ ['algo','variables','📦','Variables et affectations'],['algo','conditions','🔀','Conditions (si… alors)'],['algo','boucles','🔁','Boucles'],['algo','pyfonctions','🐍','Fonctions en Python'],['algo','listes','📋','Listes']
+].map(function(x){ return {dom:x[0],id:x[1],ico:x[2],t:x[3],lv:x[4]||null}; });
 var TBY={}; TH.forEach(function(t){ TBY[t.id]=t; });
 
 /* ---------- mémoire ---------- */
@@ -153140,11 +153145,14 @@ var CSS='#thm{position:fixed;inset:0;z-index:9980;overflow:auto;-webkit-overflow
 +'.thm-top{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto 14px}.thm-back{background:#fff;color:#0E3C5E;border:2px solid #5EEAD4;border-radius:999px;padding:9px 15px;font-weight:700!important}'
 +'.thm-sig{margin-left:auto;font-size:13px;opacity:.75}'
 +'.thm-h{max-width:980px;margin:0 auto 6px;font-size:clamp(24px,5vw,38px);font-weight:800}.thm-sub{max-width:980px;margin:0 auto 18px;opacity:.85}'
-+'.thm-grid{max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}'
++'.thm-grid{max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,44vw),1fr));gap:10px}'
 +'.thm-card{position:relative;text-align:left;border:0;border-radius:18px;padding:16px;min-height:118px;color:#fff;background:linear-gradient(135deg,rgba(34,211,238,.28),rgba(14,116,144,.18));box-shadow:inset 0 0 0 1.5px rgba(165,243,252,.35),0 6px 18px rgba(0,0,0,.25);transition:transform .15s}'
 +'.thm-card:active{transform:scale(.97)}.thm-card .i{font-size:30px}.thm-card .n{display:block;font-weight:800;font-size:18px;margin:6px 0 8px}'
 +'.thm-card.soon{opacity:.55}.thm-card .tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:rgba(0,0,0,.35);border-radius:999px;padding:3px 9px}'
 +'.thm-bar{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.thm-bar>i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#facc15)}'
++'.thm-nav{max-width:980px;margin:0 auto 18px;display:flex;flex-wrap:wrap;gap:8px}.thm-nav a{color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:8px 14px;background:var(--c);box-shadow:0 3px 10px rgba(0,0,0,.3)}'
++'.thm-dom{max-width:980px;margin:0 auto 26px;padding-top:4px}.thm-dh{font-size:clamp(20px,4vw,28px);font-weight:900;margin:0 0 10px;padding-left:12px;border-left:6px solid var(--c)}'
++'.thm-dom .thm-card{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 38%,transparent),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent),0 6px 18px rgba(0,0,0,.25)}'
 +'.thm-path{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}'
 +'.thm-lv{display:flex;align-items:center;gap:14px;border:0;border-radius:18px;padding:12px 16px;text-align:left;color:#fff;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}'
 +'.thm-lv .c{flex:0 0 54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;background:#0ea5e9;box-shadow:0 0 0 4px rgba(14,165,233,.3)}'
@@ -153171,7 +153179,7 @@ var CSS='#thm{position:fixed;inset:0;z-index:9980;overflow:auto;-webkit-overflow
 +'@keyframes thmUp{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-110vh) rotate(360deg) scale(1.2);opacity:0}}'
 +'.thm-shake{animation:thmSh .35s}@keyframes thmSh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}'
 +'.thm-entry{display:inline-flex;align-items:center;gap:8px;border:2px solid #FDE68A;border-radius:999px;padding:11px 17px;font:800 20px/1 system-ui,-apple-system,sans-serif;color:#1f2937;background:linear-gradient(135deg,#FDE68A,#F59E0B);box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}'
-+'@media (max-width:700px){.thm-entry{font-size:14px;padding:8px 13px}.thm-lv:nth-child(even){margin-left:14px}}';
++'@media (max-width:700px){.thm-card{min-height:104px;padding:12px}.thm-card .n{font-size:15px}.thm-card .i{font-size:24px}.thm-card .tag{font-size:10px;top:8px;right:8px;padding:2px 7px}.thm-entry{font-size:14px;padding:8px 13px}.thm-lv:nth-child(even){margin-left:14px}}';
 
 var root=null, st=null, keyH=null;
 function el(h){ var d=document.createElement('div'); d.innerHTML=h; return d.firstElementChild; }
@@ -153186,14 +153194,19 @@ function top(back,lab){ return '<div class="thm-top"><button class="thm-back" da
 function wire(){ root.querySelectorAll('[data-b]').forEach(function(b){ b.onclick=function(){ var v=b.getAttribute('data-b'); if(v==='x') close(); else if(v==='home') open('home'); else open('theme',v); }; }); }
 
 function vHome(){
-  var h=top(window.THM_DEMO?'home':'x',window.THM_DEMO?'Thèmes':'Accueil')+'<div class="thm-h">🧩 Les thèmes de maths</div><div class="thm-sub">Du collège au lycée. Dans chaque thème, des niveaux de plus en plus difficiles : 20 questions par niveau, et le niveau suivant s’ouvre avec <b>19/20 ou plus</b>.</div><div class="thm-grid">';
-  TH.forEach(function(t){ var n=t.lv?t.lv.length:0, d=done(t), tag=!t.lv?'🚧 bientôt':owned(t)?(d===n?'🏆 terminé':d+'/'+n+' niveaux'):'🔒 '+PRIX;
-    h+='<button class="thm-card'+(t.lv?'':' soon')+'" data-t="'+t.id+'"><span class="tag">'+tag+'</span><span class="i">'+t.ico+'</span><span class="n">'+t.t+'</span>'+(t.lv?'<div class="thm-bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>':'')+'</button>'; });
-  root.innerHTML=h+'</div>'; wire();
+  var h=top(window.THM_DEMO?'home':'x',window.THM_DEMO?'Thèmes':'Accueil')+'<div class="thm-h">🧩 Les thèmes de maths</div><div class="thm-sub">Du collège au lycée, en 7 grands domaines. Dans chaque thème, des niveaux de plus en plus difficiles : 20 questions par niveau, et le niveau suivant s’ouvre avec <b>19/20 ou plus</b>.</div><div class="thm-nav">'
+    +DOM.map(function(D){ return '<a href="#thm-d-'+D[0]+'" style="--c:'+D[3]+'">'+D[1]+' '+D[2]+'</a>'; }).join('')+'</div>';
+  DOM.forEach(function(D){
+    h+='<div class="thm-dom" id="thm-d-'+D[0]+'" style="--c:'+D[3]+'"><div class="thm-dh">'+D[1]+' '+D[2]+'</div><div class="thm-grid">';
+    TH.filter(function(t){ return t.dom===D[0]; }).forEach(function(t){ var n=t.lv?t.lv.length:0, d=done(t), tag=!t.lv?'🚧 bientôt':owned(t)?(d===n?'🏆 terminé':d+'/'+n+' niveaux'):'🔒 '+PRIX;
+      h+='<button class="thm-card'+(t.lv?'':' soon')+'" data-t="'+t.id+'"><span class="tag">'+tag+'</span><span class="i">'+t.ico+'</span><span class="n">'+t.t+'</span>'+(t.lv?'<div class="thm-bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>':'')+'</button>'; });
+    h+='</div></div>'; });
+  root.innerHTML=h; wire();
+  root.querySelectorAll('.thm-nav a').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var t=document.getElementById(a.getAttribute('href').slice(1)); if(t) root.scrollTo({top:t.offsetTop-10,behavior:'smooth'}); }; });
   root.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ open('theme',b.getAttribute('data-t')); }; });
 }
 function vTheme(tid){
-  var t=TBY[tid], h=top('home','Thèmes')+'<div class="thm-h">'+t.ico+' '+t.t+'</div>';
+  var t=TBY[tid], D=DOM.filter(function(d){ return d[0]===t.dom; })[0], h=top('home','Thèmes')+'<div class="thm-sub" style="margin-bottom:2px;font-weight:800;color:'+D[3]+'">'+D[1]+' '+D[2]+'</div><div class="thm-h">'+t.ico+' '+t.t+'</div>';
   if(!t.lv){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🚧</div><p>Ce thème est en construction.<br>Ses niveaux arrivent bientôt.</p></div>'; wire(); return; }
   if(!owned(t)){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🔒</div><p>Débloque ce thème et tous ses niveaux.</p><div class="px">'+PRIX+'</div><p>'+(window.THM_PAY_ON?'<button class="thm-nx" data-pay="1">Débloquer ce thème</button>':'Le paiement en ligne arrive bientôt.')+'</p></div>'; wire();
     var pb=root.querySelector('[data-pay]'); if(pb) pb.onclick=function(){ if(window.THM_PAY) window.THM_PAY(t.id); }; return; }
@@ -153215,30 +153228,33 @@ function next(){
   var q=st.Q[st.n], dots='';
   for(var j=0;j<NQ;j++) dots+='<i class="'+(j<st.n?(st.res[j]?'g':'b'):j===st.n?'c':'')+'"></i>';
   var h=top(st.tid,t.t)+'<div class="thm-play"><div class="thm-sub" style="margin-bottom:8px"><b>Niveau '+(st.i+1)+' · '+L.t+'</b> — question '+(st.n+1)+'/20 · '+st.ok+' ✓</div><div class="thm-dots">'+dots+'</div><div class="thm-q"><div>'+q.q+'</div></div>';
-  if(q.t==='num') h+='<div class="thm-ans" id="thm-a"></div><div class="thm-kp">'+['7','8','9','del','4','5','6','−','1','2','3',',','0','ent'].map(function(k){
-      return k==='del'?'<button class="del" data-k="del">⌫</button>':k==='ent'?'<button class="ent" data-k="ent" style="grid-column:span 3">Entrée ↵</button>':'<button data-k="'+k+'">'+k+'</button>'; }).join('')+'</div>';
+  if(q.t==='num') h+='<div class="thm-ans" id="thm-a"></div><div class="thm-kp">'+(q.fr?['7','8','9','del','4','5','6','−','1','2','3','/','0',',','ent']:['7','8','9','del','4','5','6','−','1','2','3',',','0','ent']).map(function(k){
+      return k==='del'?'<button class="del" data-k="del">⌫</button>':k==='ent'?'<button class="ent" data-k="ent" style="grid-column:span '+(q.fr?2:3)+'">Entrée ↵</button>':'<button data-k="'+k+'">'+k+'</button>'; }).join('')+'</div>';
   else h+='<div class="thm-ch">'+q.ch.map(function(c){ return '<button data-c="'+c+'">'+c+'</button>'; }).join('')+'</div>';
   root.innerHTML=h+'<div id="thm-fb"></div></div>'; wire(); root.scrollTop=0;
   var A=document.getElementById('thm-a'), answered=false;
   function put(k){ if(answered) return; var v=A.textContent;
-    if(k==='del') v=v.slice(0,-1); else if(k==='ent') return check(v); else if(k==='−'){ v=v.charAt(0)==='−'?v.slice(1):'−'+v; } else if(k===','){ if(v.indexOf(',')<0) v=(v===''||v==='−'?v+'0':v)+','; } else if(v.length<9) v+=k;
+    if(k==='del') v=v.slice(0,-1); else if(k==='ent') return check(v); else if(k==='−'){ v=v.charAt(0)==='−'?v.slice(1):'−'+v; } else if(k===','){ if(!/,[^\/]*$/.test(v)&&!/\/$/.test(v)) v=(v===''||v==='−'||/\/$/.test(v)?v+'0':v)+','; } else if(k==='/'){ if(v&&v!=='−'&&v.indexOf('/')<0) v+='/'; } else if(v.length<11) v+=k;
     A.textContent=v; }
   function check(v){
     if(answered) return; var ok;
-    if(q.t==='num'){ if(v===''||v==='−') return; var x=parseFloat(v.replace('−','-').replace(',','.')); ok=Math.abs(x-q.a)<1e-9; A.classList.add(ok?'ok':'ko'); }
+    if(q.t==='num'){ if(v===''||v==='−'||/\/$/.test(v)) return; var u=v.replace('−','-').replace(/,/g,'.'), x, pr=u.split('/'), ir=true;
+      if(pr.length===2){ var nn=parseFloat(pr[0]), dd=parseFloat(pr[1]); x=dd?nn/dd:NaN; ir=nn===Math.round(nn)&&dd===Math.round(dd)&&gcd(Math.abs(nn),Math.abs(dd))===1&&Math.abs(dd)!==1&&dd>0; }
+      else { x=parseFloat(u); ir=Math.abs(q.a-Math.round(q.a))<1e-12; }
+      ok=Math.abs(x-q.a)<1e-9&&(!q.irr||ir); A.classList.add(ok?'ok':'ko'); }
     else ok=v===q.a;
     answered=true; st.res[st.n]=ok; if(ok) st.ok++; bip(ok);
     if(q.t==='qcm') root.querySelectorAll('[data-c]').forEach(function(b){ var c=b.getAttribute('data-c'); if(c===q.a) b.classList.add('ok'); else if(c===v) b.classList.add('ko'); });
     var fb=document.getElementById('thm-fb');
     if(ok){ fb.innerHTML='<div class="thm-ex">✅ '+q.ex+'</div>'; setTimeout(function(){ if(st&&root){ st.n++; next(); } },1300); }
-    else { fb.innerHTML='<div class="thm-ex">La bonne réponse est <span class="r">'+(q.t==='num'?f(q.a):q.a)+'</span>.<br>'+q.ex+'</div><button class="thm-nx" id="thm-nx">Exercice suivant →</button>';
+    else { fb.innerHTML='<div class="thm-ex">La bonne réponse est <span class="r">'+(q.t==='num'?(q.as||f(q.a)):q.a)+'</span>.<br>'+q.ex+'</div><button class="thm-nx" id="thm-nx">Exercice suivant →</button>';
       var nb=document.getElementById('thm-nx'); nb.onclick=function(){ st.n++; next(); }; }
   }
   if(A) root.querySelectorAll('[data-k]').forEach(function(b){ b.onclick=function(){ put(b.getAttribute('data-k')); }; });
   root.querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ check(b.getAttribute('data-c')); }; });
   keyH=function(e){ var k=e.key;
     if(answered){ if(k==='Enter'){ var nb=document.getElementById('thm-nx'); if(nb){ e.preventDefault(); nb.click(); } } return; }
-    if(!A) return; if(/^[0-9]$/.test(k)) put(k); else if(k==='-') put('−'); else if(k===','||k==='.') put(','); else if(k==='Backspace') put('del'); else if(k==='Enter') put('ent'); else return; e.preventDefault(); };
+    if(!A) return; if(/^[0-9]$/.test(k)) put(k); else if(k==='-') put('−'); else if(k===','||k==='.') put(','); else if(k==='/'&&q.fr) put('/'); else if(k==='Backspace') put('del'); else if(k==='Enter') put('ent'); else return; e.preventDefault(); };
   document.addEventListener('keydown',keyH);
 }
 function end(){
@@ -153266,7 +153282,7 @@ function entry(){
     +'@media (max-width:700px){#thm-entry{left:12px;top:130px;top:calc('+S+' + 130px)}html.da-on #ch-accueil:not(.in-grp)>.eyebrow{top:176px!important}html.el-adm #thm-entry,html.el-tout #thm-entry{top:240px;top:calc('+S+' + 240px)}html.el-adm #ch-accueil:not(.in-grp)>.eyebrow,html.el-tout #ch-accueil:not(.in-grp)>.eyebrow{top:290px!important}}';
   document.head.appendChild(s2); acc.appendChild(b);
 }
-window.THM={_st:function(){ return st; },open:open,close:close,themes:TH,seuil:SEUIL,_gen:function(tid,i){ return TBY[tid].lv[i].g(); }};
+window.THM={doms:DOM,_st:function(){ return st; },open:open,close:close,themes:TH,seuil:SEUIL,_gen:function(tid,i){ return TBY[tid].lv[i].g(); }};
 if(!window.THM_DEMO){ var iv=setInterval(entry,800); entry(); setTimeout(function(){ clearInterval(iv); },60000); }
 if(/^#themes/.test(location.hash||'')) setTimeout(function(){ open('home'); },300);
 })();
