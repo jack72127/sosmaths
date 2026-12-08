@@ -48,6 +48,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153638,9 +153639,10 @@ function entry(){
   /* Jacky 2026-12-08 04:04 (Tahiti) : « cache le "pour commencer" et "libre accès" » (gardés pour l'admin) ; « Se connecter » et « Thèmes » remontent */
   var H='html:not(.el-adm) #ch-accueil:not(.in-grp)', s3=document.createElement('style'); s3.textContent=
      H+'>.st02-row>.hp-btn:first-child,'+H+'>.st02-row>.hp-btn:nth-child(4),'+H+':not(.st02-ready)>details.home-pres-d>summary.hp-btn,'+H+':not(.st02-ready)>details.home-cult-d>summary.hp-btn{display:none!important}'
-    +'html.da-on:not(.el-adm) .el-chip,html:not(.el-adm) .sos-chip0{top:12px!important;top:calc('+S+' + 12px)!important}'
-    +'html:not(.el-adm):not(.el-tout) #thm-entry{left:12px;top:70px;top:calc('+S+' + 70px)}'
-    +'@media (max-width:700px){html.da-on:not(.el-adm) .el-chip,html:not(.el-adm) .sos-chip0{top:10px!important;top:calc('+S+' + 10px)!important}html:not(.el-adm):not(.el-tout) #thm-entry{left:auto;right:12px;top:10px;top:calc('+S+' + 10px)}html.da-on:not(.el-adm):not(.el-tout) #ch-accueil:not(.in-grp)>.eyebrow{top:60px!important}}';
+    /* Jacky 2026-12-08 04:12 (Tahiti) : « Se connecter » et « Visite par thèmes » en bas à gauche */
+    +'html.da-on:not(.el-adm) .el-chip,html:not(.el-adm) .sos-chip0{top:auto!important;bottom:84px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important;left:12px!important}'
+    +'html:not(.el-adm):not(.el-tout) #thm-entry{left:12px;top:auto;bottom:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}'
+    +'@media (max-width:700px){html.da-on:not(.el-adm) .el-chip,html:not(.el-adm) .sos-chip0{bottom:70px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important}html:not(.el-adm):not(.el-tout) #thm-entry{left:12px;right:auto;top:auto;bottom:24px}html.da-on:not(.el-adm):not(.el-tout) #ch-accueil:not(.in-grp)>.eyebrow{top:14px!important}}';
   document.head.appendChild(s2); document.head.appendChild(s3); acc.appendChild(b);
 }
 window.THM={doms:DOM,_st:function(){ return st; },open:open,close:close,themes:TH,seuil:SEUIL,_gen:function(tid,i){ return TBY[tid].lv[i].g(); }};
