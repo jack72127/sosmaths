@@ -50,6 +50,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153644,6 +153645,7 @@ function entry(){
     +'@media (max-width:700px){#thm-entry{left:12px;top:130px;top:calc('+S+' + 130px)}html.da-on #ch-accueil:not(.in-grp)>.eyebrow{top:176px!important}html.el-adm #thm-entry,html.el-tout #thm-entry{top:240px;top:calc('+S+' + 240px)}html.el-adm #ch-accueil:not(.in-grp)>.eyebrow,html.el-tout #ch-accueil:not(.in-grp)>.eyebrow{top:290px!important}}';
   /* Jacky 2026-12-08 04:04 (Tahiti) : « cache le "pour commencer" et "libre accès" » (gardés pour l'admin) ; « Se connecter » et « Thèmes » remontent */
   var H='html:not(.el-adm) #ch-accueil:not(.in-grp)', s3=document.createElement('style'); s3.textContent=
+     /* Jacky 2026-12-08 02:45 : « enlève la phrase du haut » */ '#ch-accueil>.eyebrow{display:none!important}'+
      H+'>.st02-row>.hp-btn:first-child,'+H+'>.st02-row>.hp-btn:nth-child(4),'+H+':not(.st02-ready)>details.home-pres-d>summary.hp-btn,'+H+':not(.st02-ready)>details.home-cult-d>summary.hp-btn{display:none!important}'
     /* Jacky 2026-12-08 04:12 (Tahiti) : « Se connecter » et « Visite par thèmes » en bas à gauche */
     +'html.da-on:not(.el-adm) .el-chip,html:not(.el-adm) .sos-chip0{top:auto!important;bottom:84px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important;left:12px!important}'
