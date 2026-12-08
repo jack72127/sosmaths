@@ -49,6 +49,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153463,8 +153464,12 @@ function retourPaiement(){ var hh=null; try{ hh=JSON.parse(sessionStorage.getIte
       sv('thm-last',{t:r.theme,i:0}); open('theme',r.theme); if(root){ boom(root); var d=document.createElement('div'); d.className='thm-hi'; d.innerHTML='<b>Merci ! Le thème « '+(TBY[r.theme]?TBY[r.theme].t:r.titre)+' » est débloqué.</b>'; var tp=root.querySelector('.thm-top'); if(tp) tp.parentNode.insertBefore(d,tp.nextSibling); } return; }
     if(r&&r.err==='attente'&&essai++<6){ setTimeout(go,3000); return; }
     open('home'); }).catch(function(){ if(essai++<3) setTimeout(go,3000); }); })(); }
-function free(){ return window.THM_FREE||['relatifs']; }
-function owned(t){ return tout()||free().indexOf(t.id)>=0||!!ld('thm-paid')[t.id]; }
+/* Jacky 2026-12-08 (carte) : « 1er thème gratuit + élèves gratuits » : le 1er thème choisi par le visiteur est offert ;
+   les élèves de Jacky (code de la feuille Codes, ni acheteur « thm- » ni abonné « abo- ») ont tous les thèmes. */
+function eleveJ(){ var S=who(); return !!(S&&S.id&&!S.adm&&!S.thm&&!S.abo&&!/^(thm|abo)-/.test(S.id)); }
+function free(){ var c=ld('thm-free').t; return (window.THM_FREE||[]).concat(c?[c]:[]); }
+function canFree(){ return !ld('thm-free').t; }
+function owned(t){ return tout()||eleveJ()||free().indexOf(t.id)>=0||!!ld('thm-paid')[t.id]; }
 
 /* ---------- sons et animation (son triste seul si faux, animation sans « Gagné ») ---------- */
 var AC=null;
@@ -153543,7 +153548,7 @@ function vHome(){
     +DOM.map(function(D){ return '<a href="#thm-d-'+D[0]+'" style="--c:'+D[3]+'">'+D[1]+' '+D[2]+'</a>'; }).join('')+'</div>';
   DOM.forEach(function(D){
     h+='<div class="thm-dom" id="thm-d-'+D[0]+'" style="--c:'+D[3]+'"><div class="thm-dh">'+D[1]+' '+D[2]+'</div><div class="thm-grid">';
-    TH.filter(function(t){ return (' '+t.dom+' ').indexOf(' '+D[0]+' ')>=0; }).forEach(function(t){ var n=t.lv?t.lv.length:0, d=done(t), tag=!t.lv?'🚧 bientôt':owned(t)?(d===n?'🏆 terminé':d+'/'+n+' niveaux'):'🔒 '+PRIX;
+    TH.filter(function(t){ return (' '+t.dom+' ').indexOf(' '+D[0]+' ')>=0; }).forEach(function(t){ var n=t.lv?t.lv.length:0, d=done(t), tag=!t.lv?'🚧 bientôt':owned(t)?(d===n?'🏆 terminé':d+'/'+n+' niveaux'):canFree()?'🎁 1er thème offert':'🔒 '+PRIX;
       h+='<button class="thm-card'+(t.lv?'':' soon')+'" data-t="'+t.id+'"><span class="tag">'+tag+'</span><span class="i">'+t.ico+'</span><span class="n">'+t.t+'</span>'+(t.lv?'<div class="thm-bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>':'')+'</button>'; });
     h+='</div></div>'; });
   root.innerHTML=h; wire();
@@ -153553,8 +153558,9 @@ function vHome(){
 function vTheme(tid){
   var t=TBY[tid], D=DOM.filter(function(d){ return d[0]===t.dom.split(' ')[0]; })[0], h=top('home','Thèmes')+'<div class="thm-sub" style="margin-bottom:2px;font-weight:800;color:'+D[3]+'">'+D[1]+' '+D[2]+'</div><div class="thm-h">'+t.ico+' '+t.t+'</div>';
   if(!t.lv){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🚧</div><p>Ce thème est en construction.<br>Ses niveaux arrivent bientôt.</p></div>'; wire(); return; }
-  if(!owned(t)){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🔒</div><p>Débloque ce thème et tous ses niveaux.</p><div class="px">'+PRIX+'</div><p>Paiement unique, sans abonnement, valable sans limite de durée.</p>'+(payOn()?(who()&&who().id?'':'<div class="thm-id"><input id="thm-pre" placeholder="Prénom" autocomplete="given-name"><input id="thm-nom" placeholder="NOM" autocomplete="family-name" autocapitalize="characters"></div><p style="font-size:14px;opacity:.85">Tu recevras par e-mail ton code d’accès pour revenir et continuer où tu t’es arrêté. Déjà un code ? <a href="#" id="thm-lg" style="color:#FDE68A">Connecte-toi</a></p>')+'<button class="thm-nx" data-pay="0">💳 Payer 10 € par carte</button><button class="thm-nx" data-pay="1" style="background:#5EEAD4">🌺 Polynésie : 1 260 F par carte</button><p style="font-size:14px;opacity:.8;margin-top:10px">En Polynésie : 1 200 F + 5 % de frais bancaires.</p><p id="thm-pmsg"></p>':'<p>Le paiement en ligne arrive bientôt.</p>')+'</div>'; wire();
+  if(!owned(t)){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🔒</div><p>Débloque ce thème et tous ses niveaux.</p><div class="px">'+PRIX+'</div><p>Paiement unique, sans abonnement, valable sans limite de durée.</p>'+(canFree()?'<button class="thm-nx" data-free="1" style="background:#22c55e;color:#fff">🎁 Choisir ce thème comme thème gratuit</button><p style="font-size:14px;opacity:.85">Ton premier thème est offert : choisis-le bien !</p>':'')+(payOn()?(who()&&who().id?'':'<div class="thm-id"><input id="thm-pre" placeholder="Prénom" autocomplete="given-name"><input id="thm-nom" placeholder="NOM" autocomplete="family-name" autocapitalize="characters"></div><p style="font-size:14px;opacity:.85">Tu recevras par e-mail ton code d’accès pour revenir et continuer où tu t’es arrêté. Déjà un code ? <a href="#" id="thm-lg" style="color:#FDE68A">Connecte-toi</a></p>')+'<button class="thm-nx" data-pay="0">💳 Payer 10 € par carte</button><button class="thm-nx" data-pay="1" style="background:#5EEAD4">🌺 Polynésie : 1 260 F par carte</button><p style="font-size:14px;opacity:.8;margin-top:10px">En Polynésie : 1 200 F + 5 % de frais bancaires.</p><p id="thm-pmsg"></p>':'<p>Le paiement en ligne arrive bientôt.</p>')+'</div>'; wire();
     root.querySelectorAll('[data-pay]').forEach(function(pb){ pb.onclick=function(){ pay(t,pb.getAttribute('data-pay')==='1',pb); }; });
+    var fb0=root.querySelector('[data-free]'); if(fb0) fb0.onclick=function(){ sv('thm-free',{t:t.id,d:Date.now()}); open('theme',t.id); if(root) boom(root); };
     var lg=document.getElementById('thm-lg'); if(lg) lg.onclick=function(e){ e.preventDefault(); if(window.ELEVE) ELEVE.login(function(){ open('theme',t.id); }); }; return; }
   h+='<div class="thm-sub">'+done(t)+' niveau'+(done(t)>1?'x':'')+' réussi'+(done(t)>1?'s':'')+' sur '+t.lv.length+'. Il faut 19/20 pour ouvrir le niveau suivant. Tu peux refaire un niveau quand tu veux : les nombres changent à chaque fois.</div>'
     +(done(t)||adm()?'<button class="thm-nx thm-tr" data-tr="1">🔁 Entraînement continu sur mes niveaux réussis</button>':'')+'<div class="thm-path">';
@@ -153617,9 +153623,9 @@ function end(){
   var t=TBY[st.tid], s=st.ok, was=best(st.tid,st.i), ok=s>=SEUIL, last=st.i===t.lv.length-1;
   setBest(st.tid,st.i,s); saveProg(st.tid,ok&&!last?st.i+1:st.i);
   try{ if(window.ELEVE&&ELEVE.thm) ELEVE.thm(st.tid,st.i+1,s); }catch(e){}
-  var msg=ok?(last?'Tu as terminé tout le thème « '+t.t+' » ! 🏆':(was>=SEUIL?'Niveau réussi.':'Le niveau '+(st.i+2)+' est ouvert !')):'Il faut 19/20 pour ouvrir le niveau suivant. Encore un effort, tu vas y arriver !';
+  var msg=ok?(last?'Tu as terminé tout le thème « '+t.t+' » ! 🏆':(was>=SEUIL?'Niveau réussi.':'Le niveau '+(st.i+2)+' est ouvert !')):'Il faut 19/20 pour ouvrir le niveau suivant. Recommence ce niveau : les questions seront nouvelles, avec d\'autres valeurs. Tu vas y arriver !';
   root.innerHTML=top(st.tid,t.t)+'<div class="thm-end"><div style="font-size:46px">'+(ok?'🏆':s>=15?'💪':'📘')+'</div><div class="big">'+s+'<span style="font-size:36px">/20</span></div><div class="msg">'+msg+'</div><div class="row">'
-    +(ok&&!last?'<button class="go" id="thm-go">Niveau '+(st.i+2)+' →</button>':'')+'<button id="thm-re">Recommencer ce niveau</button><button data-b="'+st.tid+'">Tous les niveaux</button></div></div>';
+    +(ok&&!last?'<button class="go" id="thm-go">Niveau '+(st.i+2)+' →</button>':'')+(ok?'<button id="thm-re">Recommencer ce niveau</button>':'<button class="go" id="thm-re">🔁 Recommencer avec de nouvelles questions</button>')+'<button data-b="'+st.tid+'">Tous les niveaux</button></div></div>';
   wire(); if(ok) boom(root);
   var g=document.getElementById('thm-go'); if(g) g.onclick=function(){ open('play',st.tid,st.i+1); };
   document.getElementById('thm-re').onclick=function(){ open('play',st.tid,st.i); };
