@@ -51,6 +51,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153035,7 +153036,7 @@ function css(){ if(document.getElementById('j100-css')) return; var st=document.
 (function(){
 'use strict';
 if(window.THM) return;
-var SEUIL=19, NQ=20, PRIX='10 € · 1 200 F'; /* Jacky 2026-12-08 01:11 : « mets à 10 euros » */
+var SEUIL=19, NQ=20, PRIX='9 €'; /* Jacky 2026-12-08 02:49 : « juste payer par carte et mettre à 9 euros » (plus de franc pacifique) */
 /* ---------- outils ---------- */
 var R=function(a,b){ return a+Math.floor(Math.random()*(b-a+1)); };
 var Rnz=function(a,b){ var x; do{ x=R(a,b); }while(x===0); return x; };
@@ -153433,10 +153434,10 @@ function addPaid(id){ var p=ld('thm-paid'); p[id]=Date.now(); sv('thm-paid',p); 
 function pay(t,pf,btn){ var m=document.getElementById('thm-pmsg'); btn.disabled=true; btn.textContent='⏳ Ouverture du paiement…';
   var S=who(), el=S&&S.id&&!S.adm?{id:S.id,prenom:S.prenom||'',nom:S.nom||''}:null;
   if(!el){ var pe=document.getElementById('thm-pre'), no=document.getElementById('thm-nom'); el={prenom:(pe&&pe.value||'').trim(),nom:(no&&no.value||'').trim()};
-    if(!el.prenom||!el.nom){ btn.disabled=false; btn.textContent=pf?'🌺 Polynésie : 1 260 F par carte':'💳 Payer 10 € par carte'; if(m) m.textContent='✏️ Écris ton prénom et ton NOM.'; (el.prenom?no:pe).focus(); return; } }
-  api({action:'thm_checkout',theme:t.id,titre:t.t,pf:pf?1:0,retour:location.origin+location.pathname,eleve:el}).then(function(r){
+    if(!el.prenom||!el.nom){ btn.disabled=false; btn.textContent='💳 Payer 9 € par carte'; if(m) m.textContent='✏️ Écris ton prénom et ton NOM.'; (el.prenom?no:pe).focus(); return; } }
+  api({action:'thm_checkout',theme:t.id,titre:t.t,pf:0,retour:location.origin+location.pathname,eleve:el}).then(function(r){
     if(r&&r.ok&&r.url){ location.href=r.url; return; } throw new Error((r&&r.msg)||'Paiement indisponible'); })
-   .catch(function(e){ btn.disabled=false; btn.textContent=pf?'🌺 Polynésie : 1 260 F par carte':'💳 Payer 10 € par carte'; if(m) m.textContent='😕 '+(/fetch|network|json/i.test(e.message)?'Le paiement n’a pas pu s’ouvrir.':e.message)+' Réessaie dans un moment.'; }); }
+   .catch(function(e){ btn.disabled=false; btn.textContent='💳 Payer 9 € par carte'; if(m) m.textContent='😕 '+(/fetch|network|json/i.test(e.message)?'Le paiement n’a pas pu s’ouvrir.':e.message)+' Réessaie dans un moment.'; }); }
 var listed=false;
 function syncPaid(cb){ if(listed||!payOn()) return; var S=who(); if(!S||!S.id||S.adm) return; listed=true;
   api({action:'thm_list',id:S.id}).then(function(r){ if(!(r&&r.ok)) return; (r.themes||[]).forEach(addPaid);
@@ -153559,7 +153560,7 @@ function vHome(){
 function vTheme(tid){
   var t=TBY[tid], D=DOM.filter(function(d){ return d[0]===t.dom.split(' ')[0]; })[0], h=top('home','Thèmes')+'<div class="thm-sub" style="margin-bottom:2px;font-weight:800;color:'+D[3]+'">'+D[1]+' '+D[2]+'</div><div class="thm-h">'+t.ico+' '+t.t+'</div>';
   if(!t.lv){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🚧</div><p>Ce thème est en construction.<br>Ses niveaux arrivent bientôt.</p></div>'; wire(); return; }
-  if(!owned(t)){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🔒</div><p>Débloque ce thème et tous ses niveaux.</p><div class="px">'+PRIX+'</div><p>Paiement unique, sans abonnement, valable sans limite de durée.</p>'+(canFree()?'<button class="thm-nx" data-free="1" style="background:#22c55e;color:#fff">🎁 Choisir ce thème comme thème gratuit</button><p style="font-size:14px;opacity:.85">Ton premier thème est offert : choisis-le bien !</p>':'')+(payOn()?(who()&&who().id?'':'<div class="thm-id"><input id="thm-pre" placeholder="Prénom" autocomplete="given-name"><input id="thm-nom" placeholder="NOM" autocomplete="family-name" autocapitalize="characters"></div><p style="font-size:14px;opacity:.85">Tu recevras par e-mail ton code d’accès pour revenir et continuer où tu t’es arrêté. Déjà un code ? <a href="#" id="thm-lg" style="color:#FDE68A">Connecte-toi</a></p>')+'<button class="thm-nx" data-pay="0">💳 Payer 10 € par carte</button><button class="thm-nx" data-pay="1" style="background:#5EEAD4">🌺 Polynésie : 1 260 F par carte</button><p style="font-size:14px;opacity:.8;margin-top:10px">En Polynésie : 1 200 F + 5 % de frais bancaires.</p><p id="thm-pmsg"></p>':'<p>Le paiement en ligne arrive bientôt.</p>')+'</div>'; wire();
+  if(!owned(t)){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🔒</div><p>Débloque ce thème et tous ses niveaux.</p><div class="px">'+PRIX+'</div><p>Paiement unique, sans abonnement, valable sans limite de durée.</p>'+(canFree()?'<button class="thm-nx" data-free="1" style="background:#22c55e;color:#fff">🎁 Choisir ce thème comme thème gratuit</button><p style="font-size:14px;opacity:.85">Ton premier thème est offert : choisis-le bien !</p>':'')+(payOn()?(who()&&who().id?'':'<div class="thm-id"><input id="thm-pre" placeholder="Prénom" autocomplete="given-name"><input id="thm-nom" placeholder="NOM" autocomplete="family-name" autocapitalize="characters"></div><p style="font-size:14px;opacity:.85">Tu recevras par e-mail ton code d’accès pour revenir et continuer où tu t’es arrêté. Déjà un code ? <a href="#" id="thm-lg" style="color:#FDE68A">Connecte-toi</a></p>')+'<button class="thm-nx" data-pay="0">💳 Payer 9 € par carte</button><p id="thm-pmsg"></p>':'<p>Le paiement en ligne arrive bientôt.</p>')+'</div>'; wire();
     root.querySelectorAll('[data-pay]').forEach(function(pb){ pb.onclick=function(){ pay(t,pb.getAttribute('data-pay')==='1',pb); }; });
     var fb0=root.querySelector('[data-free]'); if(fb0) fb0.onclick=function(){ sv('thm-free',{t:t.id,d:Date.now()}); open('theme',t.id); if(root) boom(root); };
     var lg=document.getElementById('thm-lg'); if(lg) lg.onclick=function(e){ e.preventDefault(); if(window.ELEVE) ELEVE.login(function(){ open('theme',t.id); }); }; return; }
