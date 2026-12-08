@@ -37,6 +37,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153034,7 +153035,7 @@ function pq(x){ return x<0?'(−'+f(-x)+')':P(['(+'+f(x)+')',f(x)]); }
 var M='<span class="thm-op">×</span>', DV='<span class="thm-op">÷</span>';
 function frac(a,b){ return '<span class="thm-fr"><span>'+a+'</span><span>'+b+'</span></span>'; }
 function pw(b,e){ return b+'<sup>'+e+'</sup>'; }
-function num(q,a,ex){ if(/ =$/.test(q)) q='<span class="m">'+q+'</span>'; return {t:'num',q:q,a:rnd(a),ex:ex}; }
+function num(q,a,ex){ if(/  \? =$/.test(q)) q=q.replace(/  \? =$/,'').replace(/\?/g,'<span class="thm-box">?</span>'); if(/ =$|thm-box/.test(q)) q='<span class="m">'+q+'</span>'; return {t:'num',q:q,a:rnd(a),ex:ex}; }
 function qcm(q,ch,a,ex){ return {t:'qcm',q:q,ch:ch,a:a,ex:ex}; }
 var SG='<b>Règle des signes</b> : même signe → résultat positif ; signes contraires → résultat négatif.';
 
@@ -153056,7 +153057,7 @@ var REL=[
    if(k===1){ var st=P([1,1,2,5,10,0.5]), lo=-R(2,8)*st, pt=rnd(lo+R(1,9)*st); return num('Quelle est l’abscisse du point A ?'+droite(lo,st,pt),pt,'Une graduation vaut '+f(st)+'. En comptant à partir de '+f(lo)+', A est en '+f(pt)+'.'); }
    if(k===2){ var a=Rnz(-20,20), b=Rnz(-20,20); if(P([0,1,0])) b=-a; if(P([0,0,1])){ a=rnd(a/10,1); b=rnd(b/10,1);} var c=a<b?'<':a>b?'>':'=';
      return qcm('Compare : <b>'+f(a)+'</b> … <b>'+f(b)+'</b>',['<','>','='],c,f(a)+' '+c+' '+f(b)+(a<0&&b<0?' : entre deux négatifs, le plus petit est le plus loin de zéro.':' : tout nombre négatif est plus petit que tout nombre positif.')); }
-   var L=[Rnz(-15,15),Rnz(-15,15),Rnz(-15,15)]; var m=Math.min.apply(null,L);
+   var L=[Rnz(-15,15)]; while(L.length<3){ var z=Rnz(-15,15); if(L.indexOf(z)<0) L.push(z); } var m=Math.min.apply(null,L);
    return qcm('Quel est le plus petit nombre ?',L.map(f),f(m),'Sur la droite graduée, '+f(m)+' est le plus à gauche.');
  }},
  {t:'Additionner', d:'Somme de deux relatifs', g:function(){
@@ -153105,6 +153106,140 @@ var REL=[
  }}
 ];
 
+/* ---------- générateurs : Algèbre et Arithmétique (Jacky 2026-12-08) ---------- */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a; }
+function lcm(a,b){ return a/gcd(a,b)*b; }
+function FR(n,d){ if(d<0){ n=-n; d=-d; } var g=gcd(n,d)||1; return [n/g,d/g]; }
+function frS(n,d){ var r=FR(n,d); return r[1]===1?f(r[0]):(r[0]<0?'−':'')+Math.abs(r[0])+'/'+r[1]; }
+function frH(n,d){ return (n<0?'−':'')+frac(Math.abs(n),d); }
+function numF(q,n,d,ex){ var r=FR(n,d), o=num(q,r[0]/r[1],ex); o.q+='<div class="thm-hint">Réponse en fraction irréductible : touche /</div>'; o.fr=1; o.irr=1; o.as=frS(n,d); return o; }
+var X='<i class="v">x</i>';
+function mono(c,p,first){ /* c·x^p avec signe */ if(c===0) return ''; var a=Math.abs(c), sg=c<0?(first?'−':' − '):(first?'':' + ');
+  var v=p===0?f(a):(a===1?'':f(a))+X+(p>1?'<sup>'+p+'</sup>':''); return sg+v; }
+function poly(cs){ /* cs = [c_n … c_0] */ var s='', n=cs.length-1; for(var i=0;i<=n;i++){ var m=mono(cs[i],n-i,s===''); s+=m; } return s||'0'; }
+function qp(q,good,bads,ex){ var ch=[good], seen={}; seen[good]=1; bads.forEach(function(b){ if(!seen[b]&&ch.length<4){ seen[b]=1; ch.push(b); } });
+  if(/ =$/.test(q)) q='<span class="m">'+q+'</span>'; return {t:'qcm',q:q,ch:sh(ch),a:good,ex:ex,wide:1}; }
+function sh(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function isPr(n){ if(n<2) return false; for(var i=2;i*i<=n;i++) if(n%i===0) return false; return true; }
+function fact(n){ var o=[], d=2; while(n>1){ while(n%d===0){ o.push(d); n/=d; } d++; } return o; }
+function factS(n){ var o=fact(n), c={}, s=[]; o.forEach(function(p){ c[p]=(c[p]||0)+1; }); Object.keys(c).forEach(function(p){ s.push(c[p]>1?p+'<sup>'+c[p]+'</sup>':p); }); return s.join(' × '); }
+var OUI=['oui','non'];
+var GEN={
+ nombres:[
+  {t:'Calcul mental',d:'Additions et soustractions',g:function(){ var a=R(12,999), b=R(11,499); return P([0,1])?num(a+' + '+b+' =',a+b,'On ajoute les centaines, les dizaines puis les unités : '+(a+b)+'.'):num((a+b)+' − '+b+' =',a,'On peut compter de '+b+' jusqu’à '+(a+b)+' : '+a+'.'); }},
+  {t:'Tables et multiplications',d:'Tables, ×10, ×100, ×1 000',g:function(){ if(P([0,1])){ var a=R(2,12), b=R(2,12); return num(a+M+b+' =',a*b,'Table de '+a+' : '+a+' × '+b+' = '+a*b+'.'); } var x=rnd(R(1,9999)/P([10,100]),2), k=P([10,100,1000]); return num(f(x)+M+f(k)+' =',x*k,'Multiplier par '+f(k)+', c’est décaler la virgule de '+(String(k).length-1)+' rang(s) vers la droite : '+f(x*k)+'.'); }},
+  {t:'Nombres décimaux',d:'Additionner et soustraire',g:function(){ var a=rnd(R(10,999)/10,1), b=rnd(R(1,999)/100,2); return P([0,1])?num(f(a)+' + '+f(b)+' =',a+b,'On aligne les virgules : '+f(rnd(a+b,2))+'.'):num(f(rnd(a+b,2))+' − '+f(b)+' =',a,'On aligne les virgules : '+f(a)+'.'); }},
+  {t:'Multiplier et diviser',d:'Décimaux, ÷10, ×0,1',g:function(){ var k=R(0,2); if(k===0){ var a=rnd(R(2,99)/10,1), b=R(2,9); return num(f(a)+M+b+' =',a*b,'On calcule sans la virgule puis on la replace : '+f(rnd(a*b,2))+'.'); }
+    if(k===1){ var x=R(12,9999), d=P([10,100,1000]); return num(x+DV+f(d)+' =',x/d,'Diviser par '+f(d)+' : la virgule recule de '+(String(d).length-1)+' rang(s) : '+f(x/d)+'.'); }
+    var y=R(2,99), m=P([0.1,0.01]); return num(y+M+f(m)+' =',y*m,'Multiplier par '+f(m)+', c’est diviser par '+f(1/m)+' : '+f(rnd(y*m,3))+'.'); }},
+  {t:'Priorités opératoires',d:'× et ÷ avant + et −',g:function(){ var a=R(2,30), b=R(2,9), c=R(2,9), k=R(0,2);
+    if(k===0) return num(a+' + '+b+M+c+' =',a+b*c,'La multiplication d’abord : '+b*c+', puis '+a+' + '+b*c+' = '+(a+b*c)+'.');
+    if(k===1) return num('('+a+' + '+b+')'+M+c+' =',(a+b)*c,'Les parenthèses d’abord : '+(a+b)+', puis × '+c+' = '+(a+b)*c+'.');
+    var q=R(2,9), e=q*c; return num((a+e)+' − '+e+DV+c+' =',a+e-q,'La division d’abord : '+e+' ÷ '+c+' = '+q+', puis '+(a+e)+' − '+q+' = '+(a+e-q)+'.'); }},
+  {t:'Arrondir',d:'À l’unité, au dixième, au centième',g:function(){ var x=R(1000,99999)/1000, k=R(0,2), n=['à l’unité','au dixième','au centième'][k]; return num('Arrondis <b>'+f(x)+'</b> '+n+'.',rnd(x,k),'On regarde le chiffre suivant : 5 ou plus, on arrondit au-dessus. Résultat : '+f(rnd(x,k))+'.'); }},
+  {t:'Calcul astucieux',d:'Défi : calculer vite',g:function(){ var k=R(0,3), n=R(11,89);
+    if(k===0) return num('25'+M+n+M+'4 =',100*n,'25 × 4 = 100, donc 100 × '+n+' = '+100*n+'.');
+    if(k===1) return num('99'+M+n+' =',99*n,'99 × '+n+' = 100 × '+n+' − '+n+' = '+99*n+'.');
+    if(k===2) return num('101'+M+n+' =',101*n,'101 × '+n+' = 100 × '+n+' + '+n+' = '+101*n+'.');
+    var a=R(2,9); return num(n+M+a+' + '+n+M+(10-a)+' =',10*n,'On factorise : '+n+' × ('+a+' + '+(10-a)+') = '+n+' × 10 = '+10*n+'.'); }}
+ ],
+ fractions:[
+  {t:'Fractions égales',d:'Compléter une égalité',g:function(){ var d=R(2,9), n=R(1,d*2), k=R(2,9); return num(frac(n,d)+' = '+frac('?',d*k)+'  ? =',n*k,'On multiplie le numérateur et le dénominateur par '+k+' : '+n*k+'.'); }},
+  {t:'Simplifier',d:'Fraction irréductible (écris a/b)',g:function(){ var d=R(2,12), n; do{ n=R(1,20); }while(gcd(n,d)!==1||n===d); var k=R(2,9); return numF('Simplifie '+frac(n*k,d*k)+' (fraction irréductible)',n,d,'On divise en haut et en bas par '+k+' : '+frS(n,d)+'.'); }},
+  {t:'Comparer',d:'Plus grande, plus petite',g:function(){ var a=R(1,12), b=R(2,12), c=R(1,12), d=R(2,12); var x=a/b, y=c/d, s=Math.abs(x-y)<1e-12?'=':x<y?'<':'>';
+    return qcm('Compare : '+frac(a,b)+' … '+frac(c,d),['<','>','='],s,'Au même dénominateur '+lcm(b,d)+' : '+a*lcm(b,d)/b+' et '+c*lcm(b,d)/d+', donc '+frS(a,b)+' '+s+' '+frS(c,d)+'.'); }},
+  {t:'Additionner, soustraire',d:'Réduire au même dénominateur',g:function(){ var b=R(2,9), d=P([b,b*R(2,3),R(2,9)]), a=R(1,9), c=R(1,9), op=P(['+','−']); var n=op==='+'?a*d+c*b:a*d-c*b, D=b*d;
+    return numF(frac(a,b)+' '+op+' '+frac(c,d)+' =',n,D,'Au même dénominateur '+lcm(b,d)+', puis on simplifie : '+frS(n,D)+'.'); }},
+  {t:'Multiplier',d:'Produit de fractions',g:function(){ var a=Rnz(-9,9), b=R(2,9), c=R(1,9), d=R(2,9); return numF(frac(f(a),b)+M+frac(c,d)+' =',a*c,b*d,'On multiplie les numérateurs et les dénominateurs, puis on simplifie : '+frS(a*c,b*d)+'.'); }},
+  {t:'Diviser',d:'Multiplier par l’inverse',g:function(){ var a=R(1,9), b=R(2,9), c=R(1,9), d=R(2,9); return numF(frac(a,b)+DV+frac(c,d)+' =',a*d,b*c,'Diviser par '+frS(c,d)+', c’est multiplier par '+frS(d,c)+' : '+frS(a*d,b*c)+'.'); }},
+  {t:'Fraction d’une quantité',d:'Prendre une fraction d’un nombre',g:function(){ var d=P([2,3,4,5,6,8,10]), n=R(1,d-1), q=d*R(2,30); return num('Combien font les '+frac(n,d)+' de '+q+' ?',q*n/d,q+' ÷ '+d+' = '+q/d+', puis × '+n+' = '+q*n/d+'.'); }},
+  {t:'Défi expert',d:'Priorités avec des fractions',g:function(){ var a=R(1,5), b=R(2,6), c=R(1,5), d=R(2,6), e=R(1,5), g=R(2,6); var n=a*d*g+b*c*e, D=b*d*g;
+    return numF(frac(a,b)+' + '+frac(c,d)+M+frac(e,g)+' =',n,D,'La multiplication d’abord : '+frS(c*e,d*g)+', puis l’addition : '+frS(n,D)+'.'); }}
+ ],
+ puissances:[
+  {t:'Carrés et cubes',d:'n², n³',g:function(){ if(P([0,1,1])){ var n=R(2,25); return num(pw(n,2)+' =',n*n,n+' × '+n+' = '+n*n+'.'); } var m=R(2,10); return num(pw(m,3)+' =',m*m*m,m+' × '+m+' × '+m+' = '+m*m*m+'.'); }},
+  {t:'Puissances de 10',d:'Produits et quotients',g:function(){ var a=R(-6,8), b=R(-6,8), k=R(0,2);
+    if(k===0) return num(pw(10,f(a))+M+pw(10,f(b))+' = 10<sup>?</sup>  ? =',a+b,'On additionne les exposants : '+f(a)+' + '+pa(b)+' = '+f(a+b)+'.');
+    if(k===1) return num(frac(pw(10,f(a)),pw(10,f(b)))+' = 10<sup>?</sup>  ? =',a-b,'On soustrait les exposants : '+f(a)+' − '+pa(b)+' = '+f(a-b)+'.');
+    var n=R(2,4); return num('('+pw(10,f(a))+')<sup>'+n+'</sup> = 10<sup>?</sup>  ? =',a*n,'On multiplie les exposants : '+f(a)+' × '+n+' = '+f(a*n)+'.'); }},
+  {t:'Règles de calcul',d:'aⁿ × aᵐ, (aⁿ)ᵐ, aⁿ ÷ aᵐ',g:function(){ var b=P(['2','3','5','7','<i class="v">a</i>']), m=R(2,9), n=R(2,9), k=R(0,2);
+    if(k===0) return num(pw(b,m)+M+pw(b,n)+' = '+b+'<sup>?</sup>  ? =',m+n,'On additionne les exposants : '+(m+n)+'.');
+    if(k===1) return num('('+pw(b,m)+')<sup>'+n+'</sup> = '+b+'<sup>?</sup>  ? =',m*n,'On multiplie les exposants : '+m*n+'.');
+    return num(frac(pw(b,m+n),pw(b,n))+' = '+b+'<sup>?</sup>  ? =',m,'On soustrait les exposants : '+(m+n)+' − '+n+' = '+m+'.'); }},
+  {t:'Écriture scientifique',d:'a × 10ⁿ avec 1 ≤ a < 10',g:function(){ var c=R(101,999), e=R(-5,7), a=c/100; var s;
+    if(e>=2){ s=String(c*Math.pow(10,e-2)).replace(/\B(?=(\d{3})+(?!\d))/g,' '); } else { s=(c/Math.pow(10,2-e)).toFixed(2-e).replace(/0+$/,'').replace(/\.$/,'').replace('.',','); }
+    return num('<b>'+s+'</b> = '+f(a)+' × 10<sup>?</sup>  ? =',e,'Pour obtenir '+f(a)+', la virgule se déplace de '+Math.abs(e)+' rang(s) : exposant '+f(e)+'.'); }},
+  {t:'Racines carrées',d:'√ des carrés parfaits',g:function(){ var k=R(0,2), n=R(2,20);
+    if(k===0) return num('√'+n*n+' =',n,n+' × '+n+' = '+n*n+', donc √'+n*n+' = '+n+'.');
+    if(k===1){ var a=R(2,9); return num('√'+a+M+'√'+a+' =',a,'√a × √a = a.'); }
+    var p=R(1,9), q=R(1,9); return num('√'+p*p*q*q+' =',p*q,'√('+p*p+' × '+q*q+') = '+p+' × '+q+' = '+p*q+'.'); }},
+  {t:'Simplifier une racine',d:'√(a²b) = a√b',g:function(){ var a=R(2,9), b=P([2,3,5,6,7]); return num('√'+a*a*b+' = ?√'+b+'  ? =',a,'√'+a*a*b+' = √('+a*a+' × '+b+') = '+a+'√'+b+'.'); }}
+ ],
+ litteral:[
+  {t:'Substituer',d:'Calculer pour une valeur de x',g:function(){ var a=Rnz(-9,9), b=Rnz(-9,9), x=Rnz(-6,6); if(P([0,1])) return num('Pour '+X+' = '+f(x)+', calcule '+poly([a,b])+'.',a*x+b,'On remplace '+X+' par '+pa(x)+' : '+f(a)+' × '+pa(x)+' + '+pa(b)+' = '+f(a*x+b)+'.');
+    var c=Rnz(-5,5); return num('Pour '+X+' = '+f(x)+', calcule '+poly([1,a,c])+'.',x*x+a*x+c,pa(x)+'² + '+f(a)+' × '+pa(x)+' + '+pa(c)+' = '+f(x*x+a*x+c)+'.'); }},
+  {t:'Réduire',d:'Regrouper les termes semblables',g:function(){ var a=Rnz(-9,9), b=Rnz(-9,9), c=Rnz(-9,9); var t=a+b+c; return num(mono(a,1,true)+mono(b,1,false)+mono(c,1,false)+' = ? '+X+'  ? =',t,'On additionne les coefficients : '+f(a)+' + '+pa(b)+' + '+pa(c)+' = '+f(t)+'.'); }},
+  {t:'Développer',d:'k(ax + b)',g:function(){ var k=Rnz(-7,7), a=Rnz(-6,6), b=Rnz(-9,9); var g=poly([k*a,k*b]);
+    return qp(f(k)+'('+poly([a,b])+') =',g,[poly([k*a,b]),poly([a,k*b]),poly([k*a,-k*b]),poly([k+a,k*b])],'On multiplie '+f(k)+' par chaque terme : '+g+'.'); }},
+  {t:'Double distributivité',d:'(ax + b)(cx + d)',g:function(){ var a=Rnz(-4,4), b=Rnz(-7,7), c=Rnz(-4,4), d=Rnz(-7,7); var g=poly([a*c,a*d+b*c,b*d]);
+    return qp('('+poly([a,b])+')('+poly([c,d])+') =',g,[poly([a*c,b*d]),poly([a*c,a*d-b*c,b*d]),poly([a*c,a*d+b*c,-b*d]),poly([a+c,a*d+b*c,b*d])],'On multiplie chaque terme par chaque terme puis on réduit : '+g+'.'); }},
+  {t:'Identités remarquables',d:'(a + b)², (a − b)², (a + b)(a − b)',g:function(){ var b=R(1,9), a=R(1,5), k=R(0,2);
+    if(k===0) return qp('('+poly([a,b])+')<sup>2</sup> =',poly([a*a,2*a*b,b*b]),[poly([a*a,b*b]),poly([a*a,a*b,b*b]),poly([a,2*a*b,b*b])],'(a + b)² = a² + 2ab + b².');
+    if(k===1) return qp('('+poly([a,-b])+')<sup>2</sup> =',poly([a*a,-2*a*b,b*b]),[poly([a*a,-b*b]),poly([a*a,2*a*b,b*b]),poly([a*a,-2*a*b,-b*b])],'(a − b)² = a² − 2ab + b².');
+    return qp('('+poly([a,b])+')('+poly([a,-b])+') =',poly([a*a,0,-b*b]).replace(' + 0',''),[poly([a*a,b*b]),poly([a*a,-2*a*b,-b*b]),poly([a*a,2*a*b,-b*b])],'(a + b)(a − b) = a² − b².'); }},
+  {t:'Factoriser',d:'Facteur commun, identités',g:function(){ var k=R(0,1);
+    if(k===0){ var c=R(2,9), a=Rnz(-6,6), b=Rnz(-9,9); while(gcd(a,b)!==1) b=Rnz(-9,9); return qp(poly([c*a,c*b])+' =',c+'('+poly([a,b])+')',[c+'('+poly([c*a,b])+')',(c*a)+'('+poly([1,b])+')',c+'('+poly([a,c*b])+')'],'Le facteur commun est '+c+' : '+c+'('+poly([a,b])+').'); }
+    var m=R(1,9); return qp(poly([1,0,-m*m]).replace(' + 0','')+' =','('+poly([1,-m])+')('+poly([1,m])+')',['('+poly([1,-m])+')<sup>2</sup>','('+poly([1,m])+')<sup>2</sup>','('+poly([1,-m*m])+')('+poly([1,1])+')'],'a² − b² = (a − b)(a + b) avec b = '+m+'.'); }}
+ ],
+ equations:[
+  {t:'x + a = b',d:'Une étape',g:function(){ var x=Rnz(-20,20), a=Rnz(-15,15); return num('Résous : '+poly([1,a])+' = '+f(x+a)+'.  '+X+' =',x,'On soustrait '+pa(a)+' des deux côtés : '+X+' = '+f(x)+'.'); }},
+  {t:'ax = b',d:'Diviser des deux côtés',g:function(){ var x=Rnz(-12,12), a=Rnz(-9,9); if(a===1) a=2; return num('Résous : '+mono(a,1,true)+' = '+f(a*x)+'.  '+X+' =',x,'On divise par '+pa(a)+' : '+X+' = '+f(x)+'.'); }},
+  {t:'ax + b = c',d:'Deux étapes',g:function(){ var x=Rnz(-10,10), a=Rnz(-9,9), b=Rnz(-15,15); if(Math.abs(a)===1) a=3; return num('Résous : '+poly([a,b])+' = '+f(a*x+b)+'.  '+X+' =',x,'On enlève '+pa(b)+' puis on divise par '+pa(a)+' : '+X+' = '+f(x)+'.'); }},
+  {t:'Inconnue des deux côtés',d:'ax + b = cx + d',g:function(){ var x=Rnz(-9,9), a=Rnz(-9,9), c=Rnz(-9,9); while(c===a) c=Rnz(-9,9); var b=Rnz(-12,12), d=a*x+b-c*x; return num('Résous : '+poly([a,b])+' = '+poly([c,d])+'.  '+X+' =',x,'On regroupe les '+X+' : '+poly([a-c,0]).replace(' + 0','')+' = '+f(d-b)+', donc '+X+' = '+f(x)+'.'); }},
+  {t:'Équation produit nul',d:'(x − a)(x − b) = 0',g:function(){ var a=Rnz(-9,9), b=Rnz(-9,9); while(b===a) b=Rnz(-9,9); return num('Résous ('+poly([1,-a])+')('+poly([1,-b])+') = 0. Donne la plus grande solution.',Math.max(a,b),'Un produit est nul si un facteur est nul : '+X+' = '+f(a)+' ou '+X+' = '+f(b)+'.'); }},
+  {t:'Inéquations',d:'Attention au signe quand on divise',g:function(){ var a=Rnz(-6,6), x=Rnz(-9,9), b=Rnz(-10,10); if(Math.abs(a)===1) a=a*2; var c=a*x+b, op=P(['<','>']); var rs=a>0?op:(op==='<'?'>':'<');
+    return qp('Résous : '+poly([a,b])+' '+op+' '+f(c),X+' '+rs+' '+f(x),[X+' '+(rs==='<'?'>':'<')+' '+f(x),X+' '+rs+' '+f(-x),X+' '+rs+' '+f(c-b)],a<0?'On divise par '+pa(a)+', négatif : le sens de l’inégalité change.':'On divise par '+f(a)+', positif : le sens ne change pas.'); }}
+ ],
+ propor:[
+  {t:'Quatrième proportionnelle',d:'Tableau de proportionnalité',g:function(){ var k=R(2,9), a=R(2,15), b=R(2,15); return num('Tableau de proportionnalité : '+a+' → '+a*k+' ; '+b+' → ?',b*k,'Le coefficient est '+k+' : '+b+' × '+k+' = '+b*k+'.'); }},
+  {t:'Appliquer un pourcentage',d:'p % de N',g:function(){ var p=P([5,10,15,20,25,30,40,50,75]), n=P([20,40,60,80,120,200,240,300,500]); return num('Calcule '+p+' % de '+n+'.',p*n/100,p+' % de '+n+' = '+n+' × '+p+' ÷ 100 = '+f(p*n/100)+'.'); }},
+  {t:'Augmenter, réduire',d:'Prix après une évolution',g:function(){ var p=P([5,10,20,25,30,50]), n=P([20,40,60,80,100,150,200]), up=P([0,1]); return num('Un prix de '+n+' € '+(up?'augmente':'baisse')+' de '+p+' %. Nouveau prix en € ?',n*(1+(up?1:-1)*p/100),'Évolution : '+f(n*p/100)+' €, nouveau prix '+f(n*(1+(up?1:-1)*p/100))+' €.'); }},
+  {t:'Coefficient multiplicateur',d:'+p % ↔ × (1 + p/100)',g:function(){ var p=P([1,2,3,4,5,6,7,8,9,10,12,15,18,20,25,30,35,40,45,60,75]), up=P([0,1]); return num((up?'Augmenter':'Diminuer')+' de '+p+' %, c’est multiplier par :',1+(up?1:-1)*p/100,'Coefficient : 1 '+(up?'+':'−')+' '+p+'/100 = '+f(1+(up?1:-1)*p/100)+'.'); }},
+  {t:'Vitesses et échelles',d:'d = v × t, échelle 1/n',g:function(){ if(P([0,1])){ var v=P([30,40,50,60,80,90,100,120]), t=P([0.5,1.5,2,2.5,3]); return num('Une voiture roule à '+v+' km/h pendant '+f(t)+' h. Distance en km ?',v*t,'d = v × t = '+v+' × '+f(t)+' = '+f(v*t)+' km.'); }
+    var e=P([1000,10000,25000,50000,100000]), c=R(2,12); return num('Échelle 1/'+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' : '+c+' cm sur la carte = ? km en vrai',c*e/100000,c+' cm × '+e+' = '+f(c*e)+' cm = '+f(c*e/100000)+' km.'); }},
+  {t:'Évolutions successives',d:'Taux global en %',g:function(){ var a=P([5,10,15,20,25,30,40,50]), b=P([5,10,15,20,25,30,40,50]); var g=rnd(((1+a/100)*(1-b/100)-1)*100,2); return num('Hausse de '+a+' % puis baisse de '+b+' %. Évolution globale en % ?',g,'Coefficient global : '+f(1+a/100)+' × '+f(1-b/100)+' = '+f(rnd((1+a/100)*(1-b/100),4))+', soit '+f(g)+' %.'); }}
+ ],
+ divis:[
+  {t:'Multiples',d:'Est-ce un multiple ?',g:function(){ var b=R(2,12), a=P([b*R(2,15),b*R(2,15)+R(1,b-1)]); var ok=a%b===0; return qcm(a+' est-il un multiple de '+b+' ?',OUI,ok?'oui':'non',ok?a+' = '+b+' × '+a/b+'.':a+' = '+b+' × '+Math.floor(a/b)+' + '+a%b+' : il reste '+a%b+'.'); }},
+  {t:'Critères de divisibilité',d:'Par 2, 3, 4, 5, 9, 10',g:function(){ var d=P([2,3,4,5,9,10]), n=R(100,9999); var ok=n%d===0;
+    var ex={2:'Divisible par 2 si le chiffre des unités est pair.',3:'Divisible par 3 si la somme des chiffres l’est.',4:'Divisible par 4 si le nombre formé par les 2 derniers chiffres l’est.',5:'Divisible par 5 si le nombre finit par 0 ou 5.',9:'Divisible par 9 si la somme des chiffres l’est.',10:'Divisible par 10 si le nombre finit par 0.'}[d];
+    return qcm(n+' est-il divisible par '+d+' ?',OUI,ok?'oui':'non',ex+(d===3||d===9?' Somme : '+String(n).split('').reduce(function(s,c){ return s+ +c; },0)+'.':'')); }},
+  {t:'Liste des diviseurs',d:'Combien de diviseurs ?',g:function(){ var n=P([6,8,9,10,12,14,15,16,18,20,21,22,24,25,27,28,30,32,36,40,42,44,45,48,50,54,56,60,64,72,80,84,90,96,100]), L=[]; for(var i=1;i<=n;i++) if(n%i===0) L.push(i); return num('Combien '+n+' a-t-il de diviseurs ?',L.length,'Les diviseurs de '+n+' : '+L.join(', ')+'.'); }}
+ ],
+ premiers:[
+  {t:'Premier ou pas ?',d:'Reconnaître un nombre premier',g:function(){ var n=R(2,120); var ok=isPr(n); return qcm(n+' est-il un nombre premier ?',OUI,ok?'oui':'non',ok?n+' n’a que deux diviseurs : 1 et lui-même.':n+' = '+factS(n)+'.'); }},
+  {t:'Décomposer',d:'Plus grand facteur premier',g:function(){ var n=R(12,500); while(isPr(n)) n++; var F=fact(n); return num('Quel est le plus grand facteur premier de '+n+' ?',F[F.length-1],n+' = '+factS(n)+'.'); }},
+  {t:'Exposants',d:'Décomposition en produit de facteurs premiers',g:function(){ var p=P([2,3,5]), e=R(2,5), m=P([3,5,7,11]); while(m===p) m=P([3,5,7,11]); var n=Math.pow(p,e)*m; return num('Dans la décomposition de '+n+', quel est l’exposant de '+p+' ?',e,n+' = '+factS(n)+'.'); }}
+ ],
+ diveucl:[
+  {t:'Quotient',d:'a = b × q + r',g:function(){ var b=R(3,25), q=R(2,40), r=R(0,b-1), a=b*q+r; return num('Division euclidienne de '+a+' par '+b+'. Quotient ?',q,a+' = '+b+' × '+q+' + '+r+'.'); }},
+  {t:'Reste',d:'Le reste est plus petit que le diviseur',g:function(){ var b=R(3,25), q=R(2,60), r=R(0,b-1), a=b*q+r; return num('Division euclidienne de '+a+' par '+b+'. Reste ?',r,a+' = '+b+' × '+q+' + '+r+', et '+r+' < '+b+'.'); }},
+  {t:'Problèmes',d:'Paquets, groupes, jours',g:function(){ var k=R(0,1); if(k===0){ var b=R(4,12), n=b*R(5,30)+R(1,b-1); return num(n+' élèves, des tables de '+b+'. Combien de tables faut-il au minimum ?',Math.ceil(n/b),n+' = '+b+' × '+Math.floor(n/b)+' + '+n%b+' : il faut une table de plus pour les '+n%b+' restants, donc '+Math.ceil(n/b)+'.'); }
+    var j=R(10,200), J=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche']; return qcm('Aujourd’hui c’est lundi. Quel jour serons-nous dans '+j+' jours ?',sh(sh(J.filter(function(x){ return x!==J[j%7]; })).slice(0,3).concat(J[j%7])),J[j%7],j+' = 7 × '+Math.floor(j/7)+' + '+j%7+' : on avance de '+j%7+' jour(s).'); }}
+ ],
+ pgcd:[
+  {t:'PGCD',d:'Plus grand diviseur commun',g:function(){ var g=R(2,15), a=g*R(2,12), b=g*R(2,12); var G=gcd(a,b); return num('PGCD('+a+' ; '+b+') =',G,'Avec l’algorithme d’Euclide ou les diviseurs communs : '+G+'.'); }},
+  {t:'PPCM',d:'Plus petit multiple commun',g:function(){ var a=R(2,15), b=R(2,15); return num('PPCM('+a+' ; '+b+') =',lcm(a,b),'PPCM = a × b ÷ PGCD = '+a+' × '+b+' ÷ '+gcd(a,b)+' = '+lcm(a,b)+'.'); }},
+  {t:'Problèmes',d:'Bouquets, rendez-vous',g:function(){ if(P([0,1])){ var g=R(2,12), a=g*R(2,9), b=g*R(2,9); var G=gcd(a,b); return num(a+' roses et '+b+' tulipes : nombre maximal de bouquets identiques ?',G,'On cherche le PGCD de '+a+' et '+b+' : '+G+'.'); }
+    var a=R(3,12), b=R(3,12); return num('Deux bus partent ensemble, l’un toutes les '+a+' min, l’autre toutes les '+b+' min. Dans combien de minutes repartent-ils ensemble ?',lcm(a,b),'PPCM('+a+' ; '+b+') = '+lcm(a,b)+' min.'); }}
+ ],
+ congru:[
+  {t:'Restes modulo n',d:'a ≡ ? (mod n)',g:function(){ var n=R(3,13), a=R(20,500); return num(a+' ≡ ? (mod '+n+'), avec 0 ≤ ? < '+n,a%n,a+' = '+n+' × '+Math.floor(a/n)+' + '+a%n+'.'); }},
+  {t:'Opérations',d:'Sommes et produits modulo n',g:function(){ var n=R(4,11), a=R(10,99), b=R(10,99), op=P(['+','×']); var r=op==='+'?(a+b)%n:(a*b)%n; return num('('+a+' '+op+' '+b+') mod '+n+' =',r,a+' ≡ '+a%n+', '+b+' ≡ '+b%n+' (mod '+n+'), donc '+(op==='+'?a%n+' + '+b%n:a%n+' × '+b%n)+' ≡ '+r+'.'); }},
+  {t:'Puissances modulo n',d:'Cycles des restes',g:function(){ var a=P([2,3,4,5,7]), n=P([5,7,9,10,11]), e=R(10,99); var r=1; for(var i=0;i<e;i++) r=(r*a)%n; return num(pw(a,e)+' mod '+n+' =',r,'On cherche le cycle des restes de '+a+'<sup>k</sup> modulo '+n+' ; résultat : '+r+'.'); }}
+ ]
+};
+
 /* Jacky 2026-12-08 : un même thème peut être dans plusieurs grands domaines (dom = 'geo ana'), et un niveau peut servir dans plusieurs thèmes
    (même objet niveau dans deux listes lv : prévoir une clé commune « k » pour partager les scores). */
 /* ---------- grands domaines (Jacky 2026-12-08 : « rassembler dans des plus grands thèmes, algèbre, analyse, probabilité, statistiques, géométrie » + « arithmétique », « algorithmique ») ---------- */
@@ -153118,7 +153253,7 @@ var TH=[
  ['sta','donnees','🗂️','Organiser des données'],['sta','indic','📊','Moyenne, médiane, quartiles'],['sta','dispersion','📏','Étendue et écart type'],['sta','deuxvar','📉','Deux variables'],
  ['pro','probsimple','🎲','Probabilités simples'],['pro','arbres','🌳','Arbres et conditionnelles'],['pro','va','🎰','Variables aléatoires'],['pro','lois','🔔','Lois de probabilité'],
  ['algo','variables','📦','Variables et affectations'],['algo','conditions','🔀','Conditions (si… alors)'],['algo','boucles','🔁','Boucles'],['algo','pyfonctions','🐍','Fonctions en Python'],['algo','listes','📋','Listes']
-].map(function(x){ return {dom:x[0],id:x[1],ico:x[2],t:x[3],lv:x[4]||null}; });
+].map(function(x){ return {dom:x[0],id:x[1],ico:x[2],t:x[3],lv:x[4]||GEN[x[1]]||null}; });
 var TBY={}; TH.forEach(function(t){ TBY[t.id]=t; });
 
 /* ---------- mémoire ---------- */
@@ -153174,6 +153309,8 @@ var CSS='#thm{position:fixed;inset:0;z-index:9980;overflow:auto;-webkit-overflow
 +'.thm-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin:0 auto}.thm-kp button{border:0;border-radius:14px;padding:14px 0;font-size:24px!important;font-weight:800!important;background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}'
 +'.thm-kp button:active{transform:translateY(2px)}.thm-kp .ent{background:#16a34a}.thm-kp .del{background:#b45309}'
 +'.thm-ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}.thm-ch button{border:0;border-radius:16px;padding:16px 8px;font-size:24px!important;font-weight:800!important;background:rgba(255,255,255,.16);color:#fff}'
++'.thm-box{display:inline-block;min-width:1.1em;padding:0 .2em;border:2px dashed #0ea5e9;border-radius:6px;color:#0ea5e9;font-family:system-ui,sans-serif;font-size:.8em;line-height:1.2}.thm-q sup .thm-box{font-size:1.25em;line-height:1;border-width:1.5px}.thm-hint{font-size:15px;font-weight:500;color:#64748b;font-family:system-ui,sans-serif}.thm-back{max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.thm-ch.w{grid-template-columns:1fr}.thm-ch.w button{font-size:22px!important;font-weight:500!important}#thm i.v{font-family:KaTeX_Math,"Latin Modern Math","Cambria Math","Times New Roman",serif;font-style:italic;font-weight:500}.thm-ch button sup,.thm-q sup{font-size:.62em}'
 +'.thm-ch button.ok{background:#16a34a}.thm-ch button.ko{background:#dc2626}'
 +'.thm-ex{margin-top:12px;background:rgba(255,255,255,.12);border-left:5px solid #facc15;border-radius:12px;padding:12px 14px;font-size:17px}.thm-ex .r{font-weight:800;color:#fde68a}'
 +'.thm-nx{display:block;margin:14px auto 0;border:0;border-radius:999px;padding:13px 26px;font-weight:800!important;font-size:18px!important;background:#facc15;color:#1f2937}'
@@ -153235,7 +153372,7 @@ function next(){
   var h=top(st.tid,t.t)+'<div class="thm-play"><div class="thm-sub" style="margin-bottom:8px"><b>Niveau '+(st.i+1)+' · '+L.t+'</b> — question '+(st.n+1)+'/20 · '+st.ok+' ✓</div><div class="thm-dots">'+dots+'</div><div class="thm-q"><div>'+q.q+'</div></div>';
   if(q.t==='num') h+='<div class="thm-ans" id="thm-a"></div><div class="thm-kp">'+(q.fr?['7','8','9','del','4','5','6','−','1','2','3','/','0',',','ent']:['7','8','9','del','4','5','6','−','1','2','3',',','0','ent']).map(function(k){
       return k==='del'?'<button class="del" data-k="del">⌫</button>':k==='ent'?'<button class="ent" data-k="ent" style="grid-column:span '+(q.fr?2:3)+'">Entrée ↵</button>':'<button data-k="'+k+'">'+k+'</button>'; }).join('')+'</div>';
-  else h+='<div class="thm-ch">'+q.ch.map(function(c){ return '<button data-c="'+c+'">'+c+'</button>'; }).join('')+'</div>';
+  else h+='<div class="thm-ch'+(q.wide?' w':'')+'">'+q.ch.map(function(c,ci){ return '<button data-c="'+ci+'">'+c+'</button>'; }).join('')+'</div>';
   root.innerHTML=h+'<div id="thm-fb"></div></div>'; wire(); root.scrollTop=0;
   var A=document.getElementById('thm-a'), answered=false;
   function put(k){ if(answered) return; var v=A.textContent;
@@ -153249,14 +153386,14 @@ function next(){
       ok=Math.abs(x-q.a)<1e-9&&(!q.irr||ir); A.classList.add(ok?'ok':'ko'); }
     else ok=v===q.a;
     answered=true; st.res[st.n]=ok; if(ok) st.ok++; bip(ok);
-    if(q.t==='qcm') root.querySelectorAll('[data-c]').forEach(function(b){ var c=b.getAttribute('data-c'); if(c===q.a) b.classList.add('ok'); else if(c===v) b.classList.add('ko'); });
+    if(q.t==='qcm') root.querySelectorAll('[data-c]').forEach(function(b){ var c=q.ch[+b.getAttribute('data-c')]; if(c===q.a) b.classList.add('ok'); else if(c===v) b.classList.add('ko'); });
     var fb=document.getElementById('thm-fb');
     if(ok){ fb.innerHTML='<div class="thm-ex">✅ '+q.ex+'</div>'; setTimeout(function(){ if(st&&root){ st.n++; next(); } },1300); }
     else { fb.innerHTML='<div class="thm-ex">La bonne réponse est <span class="r">'+(q.t==='num'?(q.as||f(q.a)):q.a)+'</span>.<br>'+q.ex+'</div><button class="thm-nx" id="thm-nx">Exercice suivant →</button>';
       var nb=document.getElementById('thm-nx'); nb.onclick=function(){ st.n++; next(); }; }
   }
   if(A) root.querySelectorAll('[data-k]').forEach(function(b){ b.onclick=function(){ put(b.getAttribute('data-k')); }; });
-  root.querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ check(b.getAttribute('data-c')); }; });
+  root.querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ check(q.ch[+b.getAttribute('data-c')]); }; });
   keyH=function(e){ var k=e.key;
     if(answered){ if(k==='Enter'){ var nb=document.getElementById('thm-nx'); if(nb){ e.preventDefault(); nb.click(); } } return; }
     if(!A) return; if(/^[0-9]$/.test(k)) put(k); else if(k==='-') put('−'); else if(k===','||k==='.') put(','); else if(k==='/'&&q.fr) put('/'); else if(k==='Backspace') put('del'); else if(k==='Enter') put('ent'); else return; e.preventDefault(); };
