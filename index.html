@@ -47,6 +47,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153626,7 +153627,7 @@ function end(){
 /* ---------- bouton d'entrée sur l'accueil (pilote : admin et comptes « tout ouvert » seulement, sauf THM_PUBLIC) ---------- */
 function entry(){
   var acc=document.getElementById('ch-accueil'); if(!acc||document.getElementById('thm-entry')) return;
-  var b=document.createElement('button'); b.id='thm-entry'; b.type='button'; b.className='thm-entry'; b.innerHTML='🧩 THÈMES DE MATHS';
+  var b=document.createElement('button'); b.id='thm-entry'; b.type='button'; b.className='thm-entry'; b.innerHTML='🧩 VISITE PAR THÈMES'; /* Jacky 2026-12-08 04:11 (Tahiti) */
   b.onclick=function(){ open('home'); };
   if(!document.getElementById('thm-css')){ var s=document.createElement('style'); s.id='thm-css'; s.textContent=CSS; document.head.appendChild(s); }
   /* Jacky 2026-12-08 « ok publie » : visible pour tous (sous « Se connecter ») ; admin et fils : sous « Choisis ta classe » */
