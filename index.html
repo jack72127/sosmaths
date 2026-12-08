@@ -41,6 +41,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153411,8 +153412,10 @@ function slot(tid,i){ var t=TBY[tid], L=t&&t.lv&&t.lv[i]; return L&&L.k?['_',L.k
 function best(tid,i){ var b=ld('thm-best'), z=slot(tid,i); return (b[z[0]]&&b[z[0]][z[1]])||0; }
 function setBest(tid,i,s){ var b=ld('thm-best'), z=slot(tid,i); b[z[0]]=b[z[0]]||{}; if(s>(b[z[0]][z[1]]||0)) b[z[0]][z[1]]=s; sv('thm-best',b); }
 function done(t){ var n=0; if(t.lv) for(var i=0;i<t.lv.length;i++) if(best(t.id,i)>=SEUIL) n++; return n; }
-function lvOpen(tid,i){ return i===0||best(tid,i-1)>=SEUIL; }
-function tout(){ var c=document.documentElement.classList; return !!window.THM_DEMO||c.contains('el-adm')||c.contains('el-tout'); }
+/* Jacky 2026-12-08 : « avec mon code il faut que j'ai accès à tous les thèmes sans restrictions » → l'admin ouvre tous les niveaux sans le 19/20 */
+function adm(){ if(document.documentElement.classList.contains('el-adm')) return true; var S=null; try{ S=JSON.parse(sessionStorage.getItem('ac-cur')||'null'); }catch(e){} return !!(S&&S.adm); }
+function lvOpen(tid,i){ return i===0||adm()||best(tid,i-1)>=SEUIL; }
+function tout(){ var c=document.documentElement.classList; return !!window.THM_DEMO||adm()||c.contains('el-tout'); }
 /* ---------- paiement en ligne (Stripe Checkout via le programme Google, actions thm_checkout / thm_valider / thm_list) ---------- */
 function payOn(){ return window.THM_PAY_ON!==false&&!!window.ELEVE_URL; }
 function api(b){ return fetch(window.ELEVE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){ return r.json(); }); }
