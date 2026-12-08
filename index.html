@@ -36,6 +36,7 @@
 
 
 
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153104,6 +153105,8 @@ var REL=[
  }}
 ];
 
+/* Jacky 2026-12-08 : un même thème peut être dans plusieurs grands domaines (dom = 'geo ana'), et un niveau peut servir dans plusieurs thèmes
+   (même objet niveau dans deux listes lv : prévoir une clé commune « k » pour partager les scores). */
 /* ---------- grands domaines (Jacky 2026-12-08 : « rassembler dans des plus grands thèmes, algèbre, analyse, probabilité, statistiques, géométrie » + « arithmétique », « algorithmique ») ---------- */
 var DOM=[['alg','🧮','Algèbre','#0ea5e9'],['ari','🧱','Arithmétique','#f59e0b'],['ana','📈','Analyse','#a855f7'],['geo','📐','Géométrie','#22c55e'],['sta','📋','Statistiques','#ec4899'],['pro','🎲','Probabilités','#ef4444'],['algo','💻','Algorithmique','#14b8a6']];
 var TH=[
@@ -153111,7 +153114,7 @@ var TH=[
  ['alg','litteral','✏️','Calcul littéral'],['alg','equations','⚖️','Équations et inéquations'],['alg','propor','💶','Proportionnalité et pourcentages'],
  ['ari','divis','➗','Multiples et diviseurs'],['ari','premiers','🔑','Nombres premiers'],['ari','diveucl','🧾','Division euclidienne'],['ari','pgcd','🔗','PGCD et PPCM'],['ari','congru','🕐','Congruences'],
  ['ana','fonctions','📈','Fonctions'],['ana','suites','🔁','Suites'],['ana','derivation','📉','Dérivation et variations'],['ana','explog','🚀','Exponentielle et logarithme'],['ana','integrales','∫','Intégrales et primitives'],
- ['geo','geoplane','📐','Géométrie plane'],['geo','trigo','🔺','Trigonométrie'],['geo','vecteurs','➡️','Vecteurs et repères'],['geo','espace','🧊','Géométrie dans l’espace'],
+ ['geo','geoplane','📐','Géométrie plane'],['geo ana','trigo','🔺','Trigonométrie'],['geo','vecteurs','➡️','Vecteurs et repères'],['geo','espace','🧊','Géométrie dans l’espace'],
  ['sta','donnees','🗂️','Organiser des données'],['sta','indic','📊','Moyenne, médiane, quartiles'],['sta','dispersion','📏','Étendue et écart type'],['sta','deuxvar','📉','Deux variables'],
  ['pro','probsimple','🎲','Probabilités simples'],['pro','arbres','🌳','Arbres et conditionnelles'],['pro','va','🎰','Variables aléatoires'],['pro','lois','🔔','Lois de probabilité'],
  ['algo','variables','📦','Variables et affectations'],['algo','conditions','🔀','Conditions (si… alors)'],['algo','boucles','🔁','Boucles'],['algo','pyfonctions','🐍','Fonctions en Python'],['algo','listes','📋','Listes']
@@ -153121,8 +153124,10 @@ var TBY={}; TH.forEach(function(t){ TBY[t.id]=t; });
 /* ---------- mémoire ---------- */
 function ld(k){ try{ return JSON.parse(localStorage.getItem(k)||'{}')||{}; }catch(e){ return {}; } }
 function sv(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
-function best(tid,i){ var b=ld('thm-best'); return (b[tid]&&b[tid][i])||0; }
-function setBest(tid,i,s){ var b=ld('thm-best'); b[tid]=b[tid]||{}; if(s>(b[tid][i]||0)) b[tid][i]=s; sv('thm-best',b); }
+/* niveau partagé entre thèmes : score rangé sous sa clé commune k (b._[k]) */
+function slot(tid,i){ var t=TBY[tid], L=t&&t.lv&&t.lv[i]; return L&&L.k?['_',L.k]:[tid,i]; }
+function best(tid,i){ var b=ld('thm-best'), z=slot(tid,i); return (b[z[0]]&&b[z[0]][z[1]])||0; }
+function setBest(tid,i,s){ var b=ld('thm-best'), z=slot(tid,i); b[z[0]]=b[z[0]]||{}; if(s>(b[z[0]][z[1]]||0)) b[z[0]][z[1]]=s; sv('thm-best',b); }
 function done(t){ var n=0; if(t.lv) for(var i=0;i<t.lv.length;i++) if(best(t.id,i)>=SEUIL) n++; return n; }
 function lvOpen(tid,i){ return i===0||best(tid,i-1)>=SEUIL; }
 function tout(){ var c=document.documentElement.classList; return !!window.THM_DEMO||c.contains('el-adm')||c.contains('el-tout'); }
@@ -153198,7 +153203,7 @@ function vHome(){
     +DOM.map(function(D){ return '<a href="#thm-d-'+D[0]+'" style="--c:'+D[3]+'">'+D[1]+' '+D[2]+'</a>'; }).join('')+'</div>';
   DOM.forEach(function(D){
     h+='<div class="thm-dom" id="thm-d-'+D[0]+'" style="--c:'+D[3]+'"><div class="thm-dh">'+D[1]+' '+D[2]+'</div><div class="thm-grid">';
-    TH.filter(function(t){ return t.dom===D[0]; }).forEach(function(t){ var n=t.lv?t.lv.length:0, d=done(t), tag=!t.lv?'🚧 bientôt':owned(t)?(d===n?'🏆 terminé':d+'/'+n+' niveaux'):'🔒 '+PRIX;
+    TH.filter(function(t){ return (' '+t.dom+' ').indexOf(' '+D[0]+' ')>=0; }).forEach(function(t){ var n=t.lv?t.lv.length:0, d=done(t), tag=!t.lv?'🚧 bientôt':owned(t)?(d===n?'🏆 terminé':d+'/'+n+' niveaux'):'🔒 '+PRIX;
       h+='<button class="thm-card'+(t.lv?'':' soon')+'" data-t="'+t.id+'"><span class="tag">'+tag+'</span><span class="i">'+t.ico+'</span><span class="n">'+t.t+'</span>'+(t.lv?'<div class="thm-bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>':'')+'</button>'; });
     h+='</div></div>'; });
   root.innerHTML=h; wire();
@@ -153206,7 +153211,7 @@ function vHome(){
   root.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ open('theme',b.getAttribute('data-t')); }; });
 }
 function vTheme(tid){
-  var t=TBY[tid], D=DOM.filter(function(d){ return d[0]===t.dom; })[0], h=top('home','Thèmes')+'<div class="thm-sub" style="margin-bottom:2px;font-weight:800;color:'+D[3]+'">'+D[1]+' '+D[2]+'</div><div class="thm-h">'+t.ico+' '+t.t+'</div>';
+  var t=TBY[tid], D=DOM.filter(function(d){ return d[0]===t.dom.split(' ')[0]; })[0], h=top('home','Thèmes')+'<div class="thm-sub" style="margin-bottom:2px;font-weight:800;color:'+D[3]+'">'+D[1]+' '+D[2]+'</div><div class="thm-h">'+t.ico+' '+t.t+'</div>';
   if(!t.lv){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🚧</div><p>Ce thème est en construction.<br>Ses niveaux arrivent bientôt.</p></div>'; wire(); return; }
   if(!owned(t)){ root.innerHTML=h+'<div class="thm-pay"><div style="font-size:54px">🔒</div><p>Débloque ce thème et tous ses niveaux.</p><div class="px">'+PRIX+'</div><p>'+(window.THM_PAY_ON?'<button class="thm-nx" data-pay="1">Débloquer ce thème</button>':'Le paiement en ligne arrive bientôt.')+'</p></div>'; wire();
     var pb=root.querySelector('[data-pay]'); if(pb) pb.onclick=function(){ if(window.THM_PAY) window.THM_PAY(t.id); }; return; }
